@@ -1,0 +1,4503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SquatchRocks Mineral Flashcard Deck</title>
+  <style>
+    :root {
+      --desk: #2d3740;
+      --desk2: #40505a;
+      --paper: #ffffff;
+      --paper-soft: #fbfaf7;
+      --ink: #1f2933;
+      --muted: #6b7280;
+      --line: #d8d2c4;
+      --accent: #25313a;
+      --accent2: #8b5e34;
+      --green: #2f6f5e;
+      --shadow: 0 34px 80px rgba(0,0,0,.32), 0 7px 16px rgba(0,0,0,.18);
+      --card-radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,.18), transparent 32rem),
+        radial-gradient(circle at 90% 30%, rgba(255,255,255,.10), transparent 24rem),
+        linear-gradient(135deg, var(--desk), var(--desk2));
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .22;
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      position: relative;
+      width: min(1240px, calc(100% - 30px));
+      margin: 0 auto;
+      padding: 26px 0 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      color: #f8fafc;
+    }
+    .brand-kicker {
+      margin: 0 0 8px;
+      color: rgba(255,255,255,.72);
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      font-size: .78rem;
+      font-weight: 800;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 4.4vw, 4.9rem);
+      letter-spacing: -.06em;
+      line-height: .92;
+    }
+    .subtitle {
+      max-width: 760px;
+      margin: 10px 0 0;
+      color: rgba(255,255,255,.78);
+      font-size: 1.03rem;
+    }
+
+    .top-actions, .nav-row, .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid rgba(255,255,255,.24);
+      color: #fff;
+      background: rgba(255,255,255,.10);
+      border-radius: 999px;
+      padding: 11px 16px;
+      box-shadow: 0 8px 22px rgba(0,0,0,.14);
+      backdrop-filter: blur(8px);
+    }
+    .pill-btn:hover { background: rgba(255,255,255,.18); }
+
+    .study-strip {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      margin-bottom: 22px;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.23);
+      border-radius: 24px;
+      backdrop-filter: blur(10px);
+    }
+    .counter {
+      color: #fff;
+      font-weight: 800;
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+    .progress-track {
+      height: 10px;
+      background: rgba(255,255,255,.28);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 1%;
+      background: linear-gradient(90deg, #f8fafc, #cbd5e1);
+      border-radius: inherit;
+      transition: width .22s ease;
+    }
+
+    .table-zone {
+      perspective: 1200px;
+    }
+
+    .flashcard {
+      position: relative;
+      min-height: 610px;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.035) 0, rgba(0,0,0,0) 13px),
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(37,49,58,.045) 32px),
+        linear-gradient(180deg, #fff, var(--paper-soft));
+      border: 1px solid rgba(216,210,196,.95);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(330px, 1.05fr) minmax(350px, .95fr);
+      transform: rotate(-.22deg);
+    }
+    .flashcard::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 14px;
+      background: linear-gradient(90deg, #ceb18b, #f2ead8 34%, #c9b48e);
+      opacity: .75;
+    }
+    .flashcard::after {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border: 1px solid rgba(139,94,52,.18);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .photo-side {
+      padding: clamp(24px, 3vw, 42px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+    .specimen-tag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: .04em;
+      font-size: .88rem;
+    }
+    .photo-frame {
+      position: relative;
+      background: #fff;
+      border: 1px solid #e7e1d2;
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 10px #fff, 0 14px 30px rgba(38,47,56,.12);
+      aspect-ratio: 1 / .82;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: left center;
+      display: block;
+      background: #fff;
+    }
+    .photo-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 28px;
+      color: #68727d;
+      background:
+        radial-gradient(circle at center, #fff 0, #f7f4ec 65%, #ede7d8 100%);
+      font-weight: 700;
+    }
+    .photo-credit {
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.4;
+      min-height: 2.2em;
+    }
+    .photo-credit a { color: var(--accent); font-weight: 700; }
+
+    .answer-side {
+      padding: clamp(24px, 3vw, 42px);
+      border-left: 1px dashed rgba(139,94,52,.35);
+      display: flex;
+      align-items: center;
+    }
+    .ready-box, .answer-box {
+      width: 100%;
+      min-height: 430px;
+      border: 2px solid rgba(37,49,58,.86);
+      border-radius: 18px;
+      background: rgba(255,255,255,.82);
+      box-shadow: inset 0 0 0 6px rgba(248,246,239,.9), 0 12px 30px rgba(37,49,58,.08);
+      padding: clamp(22px, 3vw, 32px);
+    }
+    .ready-box {
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+    .ready-inner { max-width: 340px; }
+    .ready-label {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3.2rem, 7vw, 6.4rem);
+      line-height: .86;
+      margin: 0 0 18px;
+      letter-spacing: -.08em;
+      color: var(--accent);
+    }
+    .ready-copy {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.03rem;
+    }
+    .ready-button {
+      border: none;
+      background: linear-gradient(180deg, #34434d, #1f2933);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px 28px;
+      min-width: 190px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      box-shadow: 0 14px 26px rgba(31,41,51,.24);
+    }
+    .ready-button:hover { transform: translateY(-1px); }
+
+    .answer-box { overflow: auto; }
+    .answer-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2dccd;
+      padding-bottom: 14px;
+    }
+    .answer-kicker {
+      margin: 0 0 4px;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      font-size: .72rem;
+      font-weight: 900;
+    }
+    .mineral-name {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 3.1rem);
+      letter-spacing: -.055em;
+      line-height: .92;
+      color: #111827;
+    }
+    .formula-badge {
+      flex: 0 0 auto;
+      border: 1px solid #ded6c3;
+      background: #fbfaf7;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-weight: 800;
+      color: #334155;
+      max-width: 180px;
+      text-align: center;
+    }
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+    .fact {
+      border: 1px solid #e5dece;
+      background: rgba(255,255,255,.75);
+      border-radius: 12px;
+      padding: 9px 11px;
+      min-height: 54px;
+    }
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 3px;
+    }
+    .fact strong { font-size: .94rem; font-weight: 700; }
+    .tips-title {
+      margin: 14px 0 7px;
+      font-size: .84rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--accent2);
+      font-weight: 900;
+    }
+    .tips-list { margin: 0; padding-left: 20px; }
+    .tips-list li { margin: 6px 0; line-height: 1.35; }
+    .confused {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f5f2ea;
+      color: #374151;
+      font-size: .94rem;
+      line-height: 1.35;
+    }
+
+    .controls-card {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .nav-card, .search-card {
+      background: rgba(255,255,255,.90);
+      border: 1px solid rgba(255,255,255,.82);
+      border-radius: 22px;
+      box-shadow: 0 16px 36px rgba(0,0,0,.16);
+      padding: 14px;
+    }
+    .nav-btn {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #111827;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 800;
+    }
+    .nav-btn:hover { border-color: #6b7280; }
+    .search-row { margin-bottom: 12px; }
+    .search-row label { font-weight: 900; color: #1f2933; }
+    .search-row input {
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 12px 15px;
+    }
+    .mineral-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 190px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .chip {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: .9rem;
+    }
+    .chip.active { background: #1f2933; color: #fff; border-color: #1f2933; }
+    .hint {
+      color: rgba(255,255,255,.70);
+      text-align: center;
+      margin: 20px 0 0;
+      font-size: .92rem;
+    }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 930px) {
+      .topbar, .study-strip { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; }
+      .study-strip { display: flex; flex-direction: column; align-items: stretch; }
+      .flashcard { grid-template-columns: 1fr; transform: none; }
+      .answer-side { border-left: 0; border-top: 1px dashed rgba(139,94,52,.35); }
+      .controls-card { grid-template-columns: 1fr; }
+      .nav-row { justify-content: center; }
+    }
+
+    @media (max-width: 540px) {
+      .app-shell { width: min(100% - 18px, 1240px); padding-top: 14px; }
+      .facts-grid { grid-template-columns: 1fr; }
+      .flashcard { min-height: auto; }
+      .ready-box, .answer-box { min-height: auto; }
+      .top-actions { width: 100%; }
+      .pill-btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="brand-kicker">SquatchRocks study deck</p>
+        <h1>Mineral Flashcards</h1>
+        <p class="subtitle">Study 200 minerals. Look at the photo first, press <strong>Ready</strong>, then reveal the name and identification clues.</p>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="shuffleBtn" type="button">Shuffle</button>
+        <button class="pill-btn" id="resetBtn" type="button">Reset</button>
+        <button class="pill-btn" id="quitBtn" type="button">Quit App</button>
+      </div>
+    </header>
+
+    <section class="study-strip" aria-label="Study progress">
+      <div class="counter"><span id="cardNumber">Card 1</span> of <span id="cardTotal">100</span></div>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="counter" id="modeText">Question side</div>
+    </section>
+
+    <section class="table-zone">
+      <article class="flashcard" aria-live="polite">
+        <section class="photo-side">
+          <div class="specimen-tag"><span id="specimenNo">Specimen 001</span><span>White study card</span></div>
+          <div class="photo-frame">
+            <img id="mineralPhoto" alt="Mineral specimen photo" />
+            <div class="photo-placeholder" id="photoPlaceholder">Loading mineral photo…</div>
+          </div>
+          <div class="photo-credit" id="photoCredit">Images load from Wikimedia/Wikipedia when available.</div>
+        </section>
+
+        <section class="answer-side">
+          <div class="ready-box" id="readyBox">
+            <div class="ready-inner">
+              <p class="ready-label">Ready</p>
+              <p class="ready-copy">Make your guess from the specimen photo, then reveal the answer and ID clues.</p>
+              <button id="readyBtn" class="ready-button" type="button">Reveal card</button>
+            </div>
+          </div>
+
+          <div class="answer-box" id="answerBox" hidden>
+            <div class="answer-top">
+              <div>
+                <p class="answer-kicker">Mineral identity</p>
+                <h2 class="mineral-name" id="mineralName">Quartz</h2>
+              </div>
+              <div class="formula-badge" id="formula">SiO₂</div>
+            </div>
+
+            <div class="facts-grid">
+              <div class="fact"><span>Hardness</span><strong id="hardness"></strong></div>
+              <div class="fact"><span>Streak</span><strong id="streak"></strong></div>
+              <div class="fact"><span>Luster</span><strong id="luster"></strong></div>
+              <div class="fact"><span>Color</span><strong id="color"></strong></div>
+              <div class="fact"><span>Cleavage / Fracture</span><strong id="cleavage"></strong></div>
+              <div class="fact"><span>Habit</span><strong id="habit"></strong></div>
+            </div>
+
+            <p class="tips-title">How to identify it</p>
+            <ul class="tips-list" id="idTips"></ul>
+            <div class="confused"><strong>Often confused with:</strong> <span id="confusedWith"></span></div>
+          </div>
+        </section>
+      </article>
+    </section>
+
+    <section class="controls-card">
+      <div class="nav-card nav-row">
+        <button class="nav-btn" id="prevBtn" type="button">← Previous</button>
+        <button class="nav-btn" id="nextBtn" type="button">Next →</button>
+      </div>
+      <div class="search-card">
+        <div class="search-row">
+          <label for="searchInput">Jump to card</label>
+          <input id="searchInput" type="search" placeholder="Search mineral, formula, color, hardness…" />
+        </div>
+        <div id="mineralList" class="mineral-list" aria-label="Mineral list"></div>
+      </div>
+    </section>
+
+    <p class="hint">Keyboard shortcuts: Enter or Space reveals the answer. Left and Right arrows move between cards.</p>
+  </main>
+
+  <script>
+    const minerals = [
+  {
+    "name": "Quartz",
+    "wikiTitle": "Quartz",
+    "category": "Silicate / tectosilicate",
+    "formula": "SiO₂",
+    "hardness": "7",
+    "color": "Clear, white, gray, purple, pink, yellow, smoky; many varieties",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "No true cleavage; conchoidal fracture",
+    "habit": "Hexagonal prisms, drusy crusts, massive grains",
+    "idTips": [
+      "Hard enough to scratch glass",
+      "Six-sided crystals with pointed terminations are common",
+      "No cleavage and a glassy, shell-like fracture",
+      "Often occurs in veins, geodes, and many igneous/metamorphic rocks"
+    ],
+    "confusedWith": "Calcite, fluorite, feldspar, beryl"
+  },
+  {
+    "name": "Orthoclase Feldspar",
+    "wikiTitle": "Orthoclase",
+    "category": "Silicate / feldspar",
+    "formula": "KAlSi₃O₈",
+    "hardness": "6",
+    "color": "White, cream, pink, salmon, gray",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Two good cleavages near 90°",
+    "habit": "Blocky crystals, tabular crystals, massive grains",
+    "idTips": [
+      "Two cleavage faces meet at almost right angles",
+      "Harder than a knife but softer than quartz",
+      "Commonly pink or salmon in granites",
+      "Does not fizz in acid"
+    ],
+    "confusedWith": "Plagioclase, calcite, quartz"
+  },
+  {
+    "name": "Microcline Feldspar",
+    "wikiTitle": "Microcline",
+    "category": "Silicate / feldspar",
+    "formula": "KAlSi₃O₈",
+    "hardness": "6",
+    "color": "White, cream, pink, green-blue amazonite variety",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Two good cleavages near 90°",
+    "habit": "Blocky crystals, massive grains",
+    "idTips": [
+      "Looks much like orthoclase but often forms green amazonite",
+      "Two cleavages at nearly right angles",
+      "Hardness around 6 separates it from calcite",
+      "Common in granites and pegmatites"
+    ],
+    "confusedWith": "Orthoclase, plagioclase, amazonite-labeled specimens"
+  },
+  {
+    "name": "Albite Feldspar",
+    "wikiTitle": "Albite",
+    "category": "Silicate / plagioclase feldspar",
+    "formula": "NaAlSi₃O₈",
+    "hardness": "6–6.5",
+    "color": "White, gray, colorless, pale blue or green",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Two good cleavages near 90°",
+    "habit": "Blocky, bladed, twinned crystals; massive",
+    "idTips": [
+      "Plagioclase feldspar with fine parallel striations on cleavage faces",
+      "Usually white to gray",
+      "Two cleavages near 90°",
+      "Harder than glass-cutting knife range but softer than quartz"
+    ],
+    "confusedWith": "Orthoclase, calcite, quartz"
+  },
+  {
+    "name": "Anorthite Feldspar",
+    "wikiTitle": "Anorthite",
+    "category": "Silicate / plagioclase feldspar",
+    "formula": "CaAl₂Si₂O₈",
+    "hardness": "6–6.5",
+    "color": "White, gray, reddish, colorless",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Two good cleavages near 90°",
+    "habit": "Blocky to granular crystals",
+    "idTips": [
+      "Calcium-rich plagioclase feldspar",
+      "Often found in mafic igneous rocks",
+      "May show plagioclase striations on cleavage faces",
+      "Two cleavages distinguish it from quartz"
+    ],
+    "confusedWith": "Albite, labradorite, orthoclase"
+  },
+  {
+    "name": "Labradorite",
+    "wikiTitle": "Labradorite",
+    "category": "Silicate / plagioclase feldspar",
+    "formula": "(Ca,Na)(Al,Si)₄O₈",
+    "hardness": "6–6.5",
+    "color": "Gray, dark gray, greenish; flashes blue, green, gold",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Two good cleavages near 90°",
+    "habit": "Blocky masses and cleavable grains",
+    "idTips": [
+      "Look for labradorescence: blue, green, yellow, or rainbow flash",
+      "Body color is usually gray to dark gray",
+      "Two feldspar cleavages near right angles",
+      "Common in anorthosite and mafic rocks"
+    ],
+    "confusedWith": "Moonstone, spectrolite, other plagioclase"
+  },
+  {
+    "name": "Muscovite",
+    "wikiTitle": "Muscovite",
+    "category": "Silicate / mica",
+    "formula": "KAl₂(AlSi₃O₁₀)(F,OH)₂",
+    "hardness": "2–2.5",
+    "color": "Colorless, silvery, pale brown, pale green",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect basal cleavage into thin sheets",
+    "habit": "Flexible sheets, books, flakes",
+    "idTips": [
+      "Splits into thin elastic sheets",
+      "Very soft; can be scratched by fingernail or copper coin",
+      "Silvery or clear mica flakes are common",
+      "Often sparkles in schist, granite, and pegmatites"
+    ],
+    "confusedWith": "Biotite, talc, chlorite"
+  },
+  {
+    "name": "Biotite",
+    "wikiTitle": "Biotite",
+    "category": "Silicate / mica",
+    "formula": "K(Mg,Fe)₃AlSi₃O₁₀(F,OH)₂",
+    "hardness": "2.5–3",
+    "color": "Black, dark brown, greenish black",
+    "streak": "White to gray",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect basal cleavage into thin sheets",
+    "habit": "Dark flexible flakes, books, plates",
+    "idTips": [
+      "Dark mica that peels into thin elastic sheets",
+      "Soft and shiny with one perfect cleavage",
+      "Common in granite, gneiss, schist, and pegmatite",
+      "Thin sheets may look brown or smoky when held to light"
+    ],
+    "confusedWith": "Muscovite, chlorite, hornblende"
+  },
+  {
+    "name": "Phlogopite",
+    "wikiTitle": "Phlogopite",
+    "category": "Silicate / mica",
+    "formula": "KMg₃(AlSi₃O₁₀)(F,OH)₂",
+    "hardness": "2–2.5",
+    "color": "Yellow-brown, reddish brown, greenish, colorless",
+    "streak": "White",
+    "luster": "Pearly to vitreous",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Flexible sheets and books",
+    "idTips": [
+      "Brown to bronze mica with perfect sheet cleavage",
+      "Softer and lighter colored than biotite",
+      "Common in magnesium-rich marbles and ultramafic rocks",
+      "Elastic thin sheets help confirm mica"
+    ],
+    "confusedWith": "Biotite, muscovite, vermiculite"
+  },
+  {
+    "name": "Hornblende",
+    "wikiTitle": "Hornblende",
+    "category": "Silicate / amphibole",
+    "formula": "Complex Ca-Na-Mg-Fe-Al silicate",
+    "hardness": "5–6",
+    "color": "Black, dark green, brownish black",
+    "streak": "Gray-green to white",
+    "luster": "Vitreous",
+    "cleavage": "Two good cleavages at about 56° and 124°",
+    "habit": "Prismatic, bladed, columnar crystals",
+    "idTips": [
+      "Dark amphibole with splintery crystals",
+      "Cleavage angles are not 90°, unlike pyroxene",
+      "Long prismatic habit is common",
+      "Usually black to dark green in igneous and metamorphic rocks"
+    ],
+    "confusedWith": "Augite, tourmaline, biotite"
+  },
+  {
+    "name": "Actinolite",
+    "wikiTitle": "Actinolite",
+    "category": "Silicate / amphibole",
+    "formula": "Ca₂(Mg,Fe)₅Si₈O₂₂(OH)₂",
+    "hardness": "5–6",
+    "color": "Green, gray-green, dark green",
+    "streak": "White to pale green",
+    "luster": "Vitreous to silky",
+    "cleavage": "Two cleavages at about 56° and 124°",
+    "habit": "Bladed, fibrous, radiating, columnar",
+    "idTips": [
+      "Green amphibole, often fibrous or bladed",
+      "Silky fibrous masses may be asbestos-form actinolite",
+      "Two amphibole cleavages at oblique angles",
+      "Common in greenschist and altered mafic rocks"
+    ],
+    "confusedWith": "Tremolite, epidote, chlorite"
+  },
+  {
+    "name": "Tremolite",
+    "wikiTitle": "Tremolite",
+    "category": "Silicate / amphibole",
+    "formula": "Ca₂Mg₅Si₈O₂₂(OH)₂",
+    "hardness": "5–6",
+    "color": "White, gray, pale green",
+    "streak": "White",
+    "luster": "Vitreous to silky",
+    "cleavage": "Two cleavages at about 56° and 124°",
+    "habit": "Bladed, fibrous, columnar",
+    "idTips": [
+      "Pale amphibole, commonly white to light green",
+      "Bladed or fibrous crystals with silky sheen",
+      "Occurs in metamorphosed carbonates and talc-rich rocks",
+      "Oblique amphibole cleavage helps separate it from feldspar"
+    ],
+    "confusedWith": "Actinolite, wollastonite, talc"
+  },
+  {
+    "name": "Augite",
+    "wikiTitle": "Augite",
+    "category": "Silicate / pyroxene",
+    "formula": "(Ca,Na)(Mg,Fe,Al,Ti)(Si,Al)₂O₆",
+    "hardness": "5.5–6",
+    "color": "Black, dark green, brownish black",
+    "streak": "Pale gray-green",
+    "luster": "Vitreous",
+    "cleavage": "Two good cleavages near 90°",
+    "habit": "Short prismatic, blocky crystals",
+    "idTips": [
+      "Dark pyroxene with short, stubby crystals",
+      "Cleavage meets close to 90°",
+      "Common in basalt and gabbro",
+      "Less elongate than hornblende"
+    ],
+    "confusedWith": "Hornblende, tourmaline, black garnet"
+  },
+  {
+    "name": "Diopside",
+    "wikiTitle": "Diopside",
+    "category": "Silicate / pyroxene",
+    "formula": "CaMgSi₂O₆",
+    "hardness": "5.5–6.5",
+    "color": "Green, white, brown, colorless",
+    "streak": "White to pale green",
+    "luster": "Vitreous",
+    "cleavage": "Two cleavages near 90°",
+    "habit": "Prismatic, granular, massive",
+    "idTips": [
+      "Green to pale pyroxene with near-90° cleavages",
+      "Often occurs in marbles and skarns",
+      "Hardness near 6 and vitreous luster",
+      "Chrome diopside can be bright emerald green"
+    ],
+    "confusedWith": "Epidote, actinolite, olivine"
+  },
+  {
+    "name": "Enstatite",
+    "wikiTitle": "Enstatite",
+    "category": "Silicate / pyroxene",
+    "formula": "MgSiO₃",
+    "hardness": "5–6",
+    "color": "White, gray, greenish, brown",
+    "streak": "White to gray",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Two cleavages near 90°",
+    "habit": "Prismatic, fibrous, massive grains",
+    "idTips": [
+      "Magnesium-rich pyroxene, often pale gray-green to brown",
+      "Near-90° pyroxene cleavage",
+      "Common in ultramafic and metamorphic rocks",
+      "Less glassy green than olivine"
+    ],
+    "confusedWith": "Diopside, olivine, talc-rich rocks"
+  },
+  {
+    "name": "Olivine",
+    "wikiTitle": "Olivine",
+    "category": "Silicate / nesosilicate",
+    "formula": "(Mg,Fe)₂SiO₄",
+    "hardness": "6.5–7",
+    "color": "Olive green, yellow-green, brownish green",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor cleavage; conchoidal fracture",
+    "habit": "Granular masses, rounded grains, small crystals",
+    "idTips": [
+      "Distinctive olive-green granular grains",
+      "Very common in basalt, peridotite, and volcanic rocks",
+      "Hard, glassy, and lacks obvious cleavage",
+      "Gem variety is peridot"
+    ],
+    "confusedWith": "Epidote, green garnet, diopside"
+  },
+  {
+    "name": "Almandine Garnet",
+    "wikiTitle": "Almandine",
+    "category": "Silicate / garnet",
+    "formula": "Fe₃Al₂(SiO₄)₃",
+    "hardness": "7–7.5",
+    "color": "Deep red, brownish red, purplish red, blackish red",
+    "streak": "White",
+    "luster": "Vitreous to resinous",
+    "cleavage": "No cleavage; conchoidal to uneven fracture",
+    "habit": "Dodecahedral/trapezohedral crystals, rounded grains",
+    "idTips": [
+      "Hard, glassy red to brown-red crystals",
+      "Commonly forms 12-sided or rounded crystals in schist",
+      "No cleavage and high hardness",
+      "Often associated with mica schist and gneiss"
+    ],
+    "confusedWith": "Spinel, ruby, dark zircon"
+  },
+  {
+    "name": "Calcite",
+    "wikiTitle": "Calcite",
+    "category": "Carbonate",
+    "formula": "CaCO₃",
+    "hardness": "3",
+    "color": "Colorless, white, yellow, orange, pink, blue, green, gray",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect rhombohedral cleavage in 3 directions",
+    "habit": "Rhombohedra, scalenohedra, massive, stalactitic",
+    "idTips": [
+      "Fizzes readily in dilute acid",
+      "Scratches with a copper coin but not a fingernail",
+      "Perfect rhombohedral cleavage",
+      "Clear pieces show double refraction"
+    ],
+    "confusedWith": "Quartz, dolomite, aragonite, fluorite"
+  },
+  {
+    "name": "Dolomite",
+    "wikiTitle": "Dolomite (mineral)",
+    "category": "Carbonate",
+    "formula": "CaMg(CO₃)₂",
+    "hardness": "3.5–4",
+    "color": "White, gray, tan, pink, brown",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect rhombohedral cleavage",
+    "habit": "Curved rhombohedra, saddle crystals, massive",
+    "idTips": [
+      "Usually fizzes weakly in cold acid unless powdered",
+      "Harder than calcite",
+      "Commonly forms curved saddle-shaped crystals",
+      "Pink or tan rhombohedral crystals are common"
+    ],
+    "confusedWith": "Calcite, magnesite, siderite"
+  },
+  {
+    "name": "Aragonite",
+    "wikiTitle": "Aragonite",
+    "category": "Carbonate",
+    "formula": "CaCO₃",
+    "hardness": "3.5–4",
+    "color": "White, colorless, tan, orange, blue, green",
+    "streak": "White",
+    "luster": "Vitreous to resinous",
+    "cleavage": "Poor cleavage; uneven to subconchoidal fracture",
+    "habit": "Acicular, radiating, twinned pseudohexagonal crystals",
+    "idTips": [
+      "Fizzes in acid like calcite but lacks calcite's rhombohedral cleavage",
+      "Often forms needle sprays, radiating clusters, or pseudohexagonal twins",
+      "Slightly harder than calcite",
+      "Blue aragonite is a common collector variety"
+    ],
+    "confusedWith": "Calcite, celestine, gypsum"
+  },
+  {
+    "name": "Halite",
+    "wikiTitle": "Halite",
+    "category": "Halide",
+    "formula": "NaCl",
+    "hardness": "2–2.5",
+    "color": "Colorless, white, pink, blue, purple, gray",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Perfect cubic cleavage",
+    "habit": "Cubic crystals, granular masses",
+    "idTips": [
+      "Tastes salty; only taste clean safe specimens",
+      "Perfect cubic cleavage and cube-shaped crystals",
+      "Soft enough to scratch with fingernail",
+      "Dissolves easily in water"
+    ],
+    "confusedWith": "Sylvite, fluorite, calcite"
+  },
+  {
+    "name": "Gypsum",
+    "wikiTitle": "Gypsum",
+    "category": "Sulfate",
+    "formula": "CaSO₄·2H₂O",
+    "hardness": "2",
+    "color": "Colorless, white, gray, tan, pink",
+    "streak": "White",
+    "luster": "Vitreous, pearly, silky",
+    "cleavage": "Perfect in one direction; good in others",
+    "habit": "Tabular crystals, selenite blades, fibrous satin spar, massive alabaster",
+    "idTips": [
+      "Can be scratched with a fingernail",
+      "Selenite variety forms clear blades or plates",
+      "Satin spar is fibrous with silky luster",
+      "Does not fizz in acid"
+    ],
+    "confusedWith": "Calcite, barite, halite"
+  },
+  {
+    "name": "Anhydrite",
+    "wikiTitle": "Anhydrite",
+    "category": "Sulfate",
+    "formula": "CaSO₄",
+    "hardness": "3–3.5",
+    "color": "White, gray, bluish, purple",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Three cleavages at right angles, not equally good",
+    "habit": "Massive, granular, blocky crystals",
+    "idTips": [
+      "Harder than gypsum and lacks water in its structure",
+      "Usually massive, white to gray or bluish",
+      "Three cleavage directions may give blocky fragments",
+      "Common evaporite mineral with gypsum and halite"
+    ],
+    "confusedWith": "Gypsum, calcite, barite"
+  },
+  {
+    "name": "Fluorite",
+    "wikiTitle": "Fluorite",
+    "category": "Halide",
+    "formula": "CaF₂",
+    "hardness": "4",
+    "color": "Purple, green, yellow, blue, colorless, pink, multicolor",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Perfect octahedral cleavage in 4 directions",
+    "habit": "Cubes, octahedra, massive, banded",
+    "idTips": [
+      "Often forms cubes, but cleavage pieces are octahedral",
+      "Hardness 4: softer than glass, harder than calcite",
+      "Common purple, green, yellow, or blue colors",
+      "Some specimens fluoresce under UV light"
+    ],
+    "confusedWith": "Quartz, calcite, halite, glass"
+  },
+  {
+    "name": "Apatite",
+    "wikiTitle": "Apatite",
+    "category": "Phosphate",
+    "formula": "Ca₅(PO₄)₃(F,Cl,OH)",
+    "hardness": "5",
+    "color": "Green, blue, yellow, brown, purple, colorless",
+    "streak": "White",
+    "luster": "Vitreous to subresinous",
+    "cleavage": "Poor to indistinct",
+    "habit": "Hexagonal prisms, massive, granular",
+    "idTips": [
+      "Defines hardness 5 on Mohs scale",
+      "Hexagonal crystals may resemble beryl but are softer",
+      "Often green, blue, or yellow with glassy luster",
+      "Common accessory mineral in many rocks"
+    ],
+    "confusedWith": "Beryl, tourmaline, fluorite, quartz"
+  },
+  {
+    "name": "Talc",
+    "wikiTitle": "Talc",
+    "category": "Silicate / phyllosilicate",
+    "formula": "Mg₃Si₄O₁₀(OH)₂",
+    "hardness": "1",
+    "color": "White, pale green, gray, tan",
+    "streak": "White",
+    "luster": "Pearly, greasy, dull",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Massive, foliated, platy, soapstone",
+    "idTips": [
+      "Softest common mineral; easily scratched by fingernail",
+      "Feels greasy or soapy",
+      "Usually pale green, white, or gray",
+      "Often occurs with serpentine, tremolite, and carbonates"
+    ],
+    "confusedWith": "Gypsum, kaolinite, chlorite, soapstone"
+  },
+  {
+    "name": "Serpentine",
+    "wikiTitle": "Serpentine subgroup",
+    "category": "Silicate / phyllosilicate",
+    "formula": "Mg₃Si₂O₅(OH)₄",
+    "hardness": "2.5–5.5",
+    "color": "Green, yellow-green, gray-green, blackish green",
+    "streak": "White",
+    "luster": "Waxy, greasy, silky",
+    "cleavage": "Variable; usually poor",
+    "habit": "Massive, fibrous, platy, scaly",
+    "idTips": [
+      "Waxy green to yellow-green appearance",
+      "Often slick or greasy feeling",
+      "Common in altered ultramafic rocks",
+      "Can be fibrous, massive, or scaly"
+    ],
+    "confusedWith": "Jade, chlorite, talc, prehnite"
+  },
+  {
+    "name": "Chlorite",
+    "wikiTitle": "Chlorite group",
+    "category": "Silicate / phyllosilicate",
+    "formula": "Complex Mg-Fe-Al phyllosilicate",
+    "hardness": "2–2.5",
+    "color": "Green, dark green, gray-green",
+    "streak": "Pale green to white",
+    "luster": "Pearly to dull",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Flaky, scaly, foliated masses",
+    "idTips": [
+      "Green mica-like flakes or coatings",
+      "Soft and flexible but usually not elastic like mica",
+      "Common in low-grade metamorphic rocks",
+      "Gives many greenstones and schists their color"
+    ],
+    "confusedWith": "Biotite, muscovite, serpentine"
+  },
+  {
+    "name": "Epidote",
+    "wikiTitle": "Epidote",
+    "category": "Silicate / sorosilicate",
+    "formula": "Ca₂(Al,Fe)₃(SiO₄)₃(OH)",
+    "hardness": "6–7",
+    "color": "Pistachio green, yellow-green, dark green",
+    "streak": "Colorless to gray-white",
+    "luster": "Vitreous to resinous",
+    "cleavage": "One perfect cleavage",
+    "habit": "Prismatic, striated crystals, granular masses",
+    "idTips": [
+      "Pistachio-green color is a strong clue",
+      "Hard, glassy to resinous crystals",
+      "Often elongated and striated",
+      "Common in metamorphic and hydrothermal settings"
+    ],
+    "confusedWith": "Olivine, actinolite, diopside, vesuvianite"
+  },
+  {
+    "name": "Kaolinite",
+    "wikiTitle": "Kaolinite",
+    "category": "Clay mineral / phyllosilicate",
+    "formula": "Al₂Si₂O₅(OH)₄",
+    "hardness": "2–2.5",
+    "color": "White, cream, pale gray, earthy",
+    "streak": "White",
+    "luster": "Earthy to pearly",
+    "cleavage": "Perfect microscopic basal cleavage",
+    "habit": "Earthy masses, clay, compact nodules",
+    "idTips": [
+      "Soft white clay mineral with earthy feel",
+      "Does not fizz in acid",
+      "Usually dull and powdery rather than glassy",
+      "Forms from weathered feldspar-rich rocks"
+    ],
+    "confusedWith": "Talc, chalk, gypsum, halloysite"
+  },
+  {
+    "name": "Illite",
+    "wikiTitle": "Illite",
+    "category": "Clay mineral / phyllosilicate",
+    "formula": "K₀.₆₅Al₂.₀[Al₀.₆₅Si₃.₃₅O₁₀](OH)₂",
+    "hardness": "1–2",
+    "color": "White, gray, greenish, yellowish",
+    "streak": "White",
+    "luster": "Earthy to pearly",
+    "cleavage": "Micaceous basal cleavage at microscopic scale",
+    "habit": "Clayey, flaky microscopic particles",
+    "idTips": [
+      "Common clay mineral in shales and soils",
+      "Usually identified by context and lab methods rather than hand specimen alone",
+      "Soft, earthy, and fine grained",
+      "May give rocks a gray-green clayey look"
+    ],
+    "confusedWith": "Muscovite clay, kaolinite, montmorillonite"
+  },
+  {
+    "name": "Montmorillonite",
+    "wikiTitle": "Montmorillonite",
+    "category": "Clay mineral / smectite",
+    "formula": "(Na,Ca)₀.₃(Al,Mg)₂Si₄O₁₀(OH)₂·nH₂O",
+    "hardness": "1–2",
+    "color": "White, gray, pale green, yellow, pink",
+    "streak": "White",
+    "luster": "Earthy, dull",
+    "cleavage": "Microscopic basal cleavage",
+    "habit": "Clay masses, bentonite",
+    "idTips": [
+      "Swelling clay; expands when wet",
+      "Forms bentonite and very plastic clays",
+      "Soft and earthy; hard to identify visually without context",
+      "Common alteration product of volcanic ash"
+    ],
+    "confusedWith": "Kaolinite, illite, other clays"
+  },
+  {
+    "name": "Hematite",
+    "wikiTitle": "Hematite",
+    "category": "Oxide",
+    "formula": "Fe₂O₃",
+    "hardness": "5–6.5",
+    "color": "Steel gray, black, reddish brown, earthy red",
+    "streak": "Red to reddish brown",
+    "luster": "Metallic, submetallic, earthy",
+    "cleavage": "None",
+    "habit": "Massive, botryoidal, platy, earthy, specular",
+    "idTips": [
+      "Red-brown streak is the best test",
+      "Can look metallic gray or earthy red",
+      "Usually not strongly magnetic",
+      "Common iron ore mineral"
+    ],
+    "confusedWith": "Magnetite, goethite, specularite, limonite"
+  },
+  {
+    "name": "Magnetite",
+    "wikiTitle": "Magnetite",
+    "category": "Oxide",
+    "formula": "Fe₃O₄",
+    "hardness": "5.5–6.5",
+    "color": "Black, iron-black",
+    "streak": "Black",
+    "luster": "Metallic to submetallic",
+    "cleavage": "None; uneven fracture",
+    "habit": "Octahedral crystals, granular masses",
+    "idTips": [
+      "Strongly magnetic",
+      "Black streak, unlike hematite's red streak",
+      "Often forms octahedral crystals or black grains",
+      "Heavy for its size"
+    ],
+    "confusedWith": "Hematite, ilmenite, chromite"
+  },
+  {
+    "name": "Goethite",
+    "wikiTitle": "Goethite",
+    "category": "Oxide / hydroxide",
+    "formula": "FeO(OH)",
+    "hardness": "5–5.5",
+    "color": "Brown, yellow-brown, blackish brown",
+    "streak": "Yellow-brown to brown",
+    "luster": "Dull, silky, submetallic",
+    "cleavage": "Perfect but rarely visible",
+    "habit": "Botryoidal, stalactitic, earthy, fibrous",
+    "idTips": [
+      "Yellow-brown streak distinguishes it from hematite",
+      "Often botryoidal or earthy ironstone",
+      "May have silky fibrous surfaces",
+      "Common weathering product of iron minerals"
+    ],
+    "confusedWith": "Limonite, hematite, manganese oxides"
+  },
+  {
+    "name": "Limonite",
+    "wikiTitle": "Limonite",
+    "category": "Iron oxide mixture / mineraloid",
+    "formula": "FeO(OH)·nH₂O mixture",
+    "hardness": "4–5.5",
+    "color": "Yellow-brown, brown, orange-brown",
+    "streak": "Yellow-brown",
+    "luster": "Earthy, dull, submetallic",
+    "cleavage": "None",
+    "habit": "Earthy, massive, botryoidal, porous",
+    "idTips": [
+      "Earthy yellow-brown iron oxide material",
+      "Brownish yellow streak",
+      "Often forms rusty coatings, gossans, and bog iron",
+      "A mixture rather than one single mineral species"
+    ],
+    "confusedWith": "Goethite, hematite, jarosite"
+  },
+  {
+    "name": "Pyrite",
+    "wikiTitle": "Pyrite",
+    "category": "Sulfide",
+    "formula": "FeS₂",
+    "hardness": "6–6.5",
+    "color": "Brassy yellow",
+    "streak": "Greenish black to brownish black",
+    "luster": "Metallic",
+    "cleavage": "Poor; uneven to conchoidal fracture",
+    "habit": "Cubes, pyritohedra, striated faces, masses",
+    "idTips": [
+      "Brassy metallic color but blackish streak",
+      "Harder than gold and brittle",
+      "Commonly forms cubes with striated faces",
+      "Does not flatten like native gold"
+    ],
+    "confusedWith": "Gold, chalcopyrite, marcasite"
+  },
+  {
+    "name": "Marcasite",
+    "wikiTitle": "Marcasite",
+    "category": "Sulfide",
+    "formula": "FeS₂",
+    "hardness": "6–6.5",
+    "color": "Pale brass-yellow to white-bronze",
+    "streak": "Gray to black",
+    "luster": "Metallic",
+    "cleavage": "Distinct in one direction",
+    "habit": "Tabular crystals, cockscomb aggregates, nodules",
+    "idTips": [
+      "Paler and more brittle-looking than pyrite",
+      "Common cockscomb or radiating crystal groups",
+      "Often tarnishes and may decay in humid conditions",
+      "Blackish streak and hardness similar to pyrite"
+    ],
+    "confusedWith": "Pyrite, pyrrhotite, chalcopyrite"
+  },
+  {
+    "name": "Chalcopyrite",
+    "wikiTitle": "Chalcopyrite",
+    "category": "Sulfide",
+    "formula": "CuFeS₂",
+    "hardness": "3.5–4",
+    "color": "Brassy yellow, often tarnished iridescent",
+    "streak": "Greenish black",
+    "luster": "Metallic",
+    "cleavage": "Poor",
+    "habit": "Massive, tetrahedral crystals, disseminated grains",
+    "idTips": [
+      "Softer and more golden-yellow than pyrite",
+      "Often shows rainbow tarnish",
+      "Greenish black streak",
+      "Major copper ore mineral"
+    ],
+    "confusedWith": "Pyrite, bornite, gold"
+  },
+  {
+    "name": "Bornite",
+    "wikiTitle": "Bornite",
+    "category": "Sulfide",
+    "formula": "Cu₅FeS₄",
+    "hardness": "3",
+    "color": "Copper-red to brown; tarnishes purple-blue",
+    "streak": "Grayish black",
+    "luster": "Metallic",
+    "cleavage": "Poor",
+    "habit": "Massive, granular, rarely crystals",
+    "idTips": [
+      "Peacock purple-blue tarnish is common",
+      "Fresh surfaces may be coppery brown",
+      "Softer than pyrite and chalcopyrite",
+      "Important copper ore mineral"
+    ],
+    "confusedWith": "Chalcopyrite, covellite, tarnished copper"
+  },
+  {
+    "name": "Galena",
+    "wikiTitle": "Galena",
+    "category": "Sulfide",
+    "formula": "PbS",
+    "hardness": "2.5–2.75",
+    "color": "Lead-gray, silver-gray",
+    "streak": "Lead-gray",
+    "luster": "Metallic",
+    "cleavage": "Perfect cubic cleavage",
+    "habit": "Cubes, cleavable masses, granular",
+    "idTips": [
+      "Very heavy lead ore with metallic gray color",
+      "Perfect cubic cleavage breaks into right-angled blocks",
+      "Soft enough to scratch with a knife",
+      "Often associated with sphalerite, pyrite, and calcite"
+    ],
+    "confusedWith": "Magnetite, graphite, hematite"
+  },
+  {
+    "name": "Sphalerite",
+    "wikiTitle": "Sphalerite",
+    "category": "Sulfide",
+    "formula": "ZnS",
+    "hardness": "3.5–4",
+    "color": "Yellow, brown, red-brown, black, green",
+    "streak": "White to pale brown",
+    "luster": "Resinous to adamantine",
+    "cleavage": "Perfect dodecahedral cleavage in 6 directions",
+    "habit": "Crystals, cleavable masses, granular",
+    "idTips": [
+      "Resinous luster and high sparkle on cleavage faces",
+      "Often brown, honey, red-brown, or black",
+      "Streak is lighter than body color",
+      "Common zinc ore with galena and calcite"
+    ],
+    "confusedWith": "Garnet, cassiterite, brown tourmaline"
+  },
+  {
+    "name": "Malachite",
+    "wikiTitle": "Malachite",
+    "category": "Carbonate",
+    "formula": "Cu₂CO₃(OH)₂",
+    "hardness": "3.5–4",
+    "color": "Bright to dark green, banded green",
+    "streak": "Light green",
+    "luster": "Silky, adamantine, dull",
+    "cleavage": "Perfect but rarely seen",
+    "habit": "Botryoidal, fibrous, stalactitic, banded masses",
+    "idTips": [
+      "Bright green color and light green streak",
+      "Often banded or botryoidal",
+      "Common copper oxidation mineral",
+      "Fizzes weakly in acid and can be damaged by acid"
+    ],
+    "confusedWith": "Chrysocolla, brochantite, green calcite"
+  },
+  {
+    "name": "Azurite",
+    "wikiTitle": "Azurite",
+    "category": "Carbonate",
+    "formula": "Cu₃(CO₃)₂(OH)₂",
+    "hardness": "3.5–4",
+    "color": "Deep azure blue",
+    "streak": "Light blue",
+    "luster": "Vitreous to dull",
+    "cleavage": "Perfect in one direction, good in another",
+    "habit": "Tabular crystals, rosettes, nodules, earthy masses",
+    "idTips": [
+      "Intense deep blue copper carbonate",
+      "Blue streak helps confirm",
+      "Often occurs with green malachite",
+      "Soft to moderately soft and reacts with acid"
+    ],
+    "confusedWith": "Lazurite, chrysocolla, blue calcite"
+  },
+  {
+    "name": "Chrysocolla",
+    "wikiTitle": "Chrysocolla",
+    "category": "Hydrated copper silicate",
+    "formula": "Cu₂−xAlx(H₂−xSi₂O₅)(OH)₄·nH₂O",
+    "hardness": "2.5–7 variable",
+    "color": "Blue, blue-green, green",
+    "streak": "White to pale blue-green",
+    "luster": "Vitreous, waxy, earthy",
+    "cleavage": "None",
+    "habit": "Botryoidal, massive, crusts, vein fillings",
+    "idTips": [
+      "Blue-green copper mineral with waxy to earthy look",
+      "Usually softer and less crystalline than turquoise or malachite",
+      "Often mixed with quartz, malachite, or azurite",
+      "Hardness varies if silicified"
+    ],
+    "confusedWith": "Turquoise, malachite, azurite, variscite"
+  },
+  {
+    "name": "Barite",
+    "wikiTitle": "Baryte",
+    "category": "Sulfate",
+    "formula": "BaSO₄",
+    "hardness": "3–3.5",
+    "color": "Colorless, white, yellow, brown, blue, gray",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction, good in two others",
+    "habit": "Tabular crystals, roses, blades, massive",
+    "idTips": [
+      "Very heavy for a nonmetallic mineral",
+      "Tabular or bladed crystals are common",
+      "Soft, with white streak",
+      "Does not fizz in acid"
+    ],
+    "confusedWith": "Calcite, celestine, gypsum"
+  },
+  {
+    "name": "Celestine",
+    "wikiTitle": "Celestine (mineral)",
+    "category": "Sulfate",
+    "formula": "SrSO₄",
+    "hardness": "3–3.5",
+    "color": "Colorless, white, pale blue, gray, yellow",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction, good in another",
+    "habit": "Tabular crystals, clusters, massive",
+    "idTips": [
+      "Often pale sky-blue crystals",
+      "Heavy compared with calcite or gypsum",
+      "Similar to barite but usually lower specific gravity",
+      "Common in sedimentary rocks and geodes"
+    ],
+    "confusedWith": "Barite, calcite, blue aragonite"
+  },
+  {
+    "name": "Siderite",
+    "wikiTitle": "Siderite",
+    "category": "Carbonate",
+    "formula": "FeCO₃",
+    "hardness": "3.5–4.5",
+    "color": "Brown, tan, yellow-brown, gray",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect rhombohedral cleavage",
+    "habit": "Rhombohedra, botryoidal, massive",
+    "idTips": [
+      "Brown iron carbonate with rhombohedral cleavage",
+      "Fizzes weakly in cold acid unless powdered",
+      "May weather to rusty limonite/goethite coatings",
+      "Heavier and browner than calcite"
+    ],
+    "confusedWith": "Dolomite, ankerite, calcite"
+  },
+  {
+    "name": "Rhodochrosite",
+    "wikiTitle": "Rhodochrosite",
+    "category": "Carbonate",
+    "formula": "MnCO₃",
+    "hardness": "3.5–4",
+    "color": "Pink, rose-red, raspberry, brownish",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect rhombohedral cleavage",
+    "habit": "Rhombohedra, scalenohedra, banded stalactitic masses",
+    "idTips": [
+      "Pink to rose-red manganese carbonate",
+      "Perfect rhombohedral cleavage",
+      "Often banded pink and white in massive material",
+      "Fizzes weakly in cold acid, stronger if powdered"
+    ],
+    "confusedWith": "Rhodonite, pink calcite, dolomite"
+  },
+  {
+    "name": "Magnesite",
+    "wikiTitle": "Magnesite",
+    "category": "Carbonate",
+    "formula": "MgCO₃",
+    "hardness": "3.5–4.5",
+    "color": "White, gray, yellowish, brown",
+    "streak": "White",
+    "luster": "Vitreous to dull",
+    "cleavage": "Perfect rhombohedral cleavage",
+    "habit": "Massive, nodular, rhombohedral crystals",
+    "idTips": [
+      "White to tan carbonate, often porcelain-like or earthy",
+      "Weak acid reaction unless powdered or warm",
+      "Rhombohedral cleavage if crystalline",
+      "Common in altered magnesium-rich rocks"
+    ],
+    "confusedWith": "Dolomite, calcite, howlite"
+  },
+  {
+    "name": "Corundum",
+    "wikiTitle": "Corundum",
+    "category": "Oxide",
+    "formula": "Al₂O₃",
+    "hardness": "9",
+    "color": "Colorless, gray, blue, red, pink, yellow, brown",
+    "streak": "White",
+    "luster": "Vitreous to adamantine",
+    "cleavage": "No true cleavage; parting possible",
+    "habit": "Barrel-shaped hexagonal crystals, massive grains",
+    "idTips": [
+      "Extremely hard; scratches quartz easily",
+      "Ruby is red corundum; sapphire is other gem colors",
+      "Hexagonal barrel-shaped crystals are common",
+      "No true cleavage"
+    ],
+    "confusedWith": "Spinel, garnet, zircon, topaz"
+  },
+  {
+    "name": "Rutile",
+    "wikiTitle": "Rutile",
+    "category": "Oxide",
+    "formula": "TiO₂",
+    "hardness": "6–6.5",
+    "color": "Reddish brown, black, yellow, golden",
+    "streak": "Pale brown to black",
+    "luster": "Adamantine to metallic",
+    "cleavage": "Good in two directions",
+    "habit": "Prismatic crystals, needles, sprays, inclusions in quartz",
+    "idTips": [
+      "High luster reddish-brown to black titanium oxide",
+      "Needle-like crystals are common, including rutilated quartz",
+      "Often forms striated prisms or twins",
+      "Heavy and relatively hard"
+    ],
+    "confusedWith": "Tourmaline, cassiterite, brookite"
+  },
+  {
+    "name": "Ilmenite",
+    "wikiTitle": "Ilmenite",
+    "category": "Oxide",
+    "formula": "FeTiO₃",
+    "hardness": "5–6",
+    "color": "Iron-black to steel-gray",
+    "streak": "Black to brownish red",
+    "luster": "Metallic to submetallic",
+    "cleavage": "None",
+    "habit": "Tabular crystals, massive grains, plates",
+    "idTips": [
+      "Black titanium-iron oxide, weakly magnetic at most",
+      "Streak can be black to brown-red",
+      "Usually heavier and less magnetic than magnetite",
+      "Common in heavy mineral sands and mafic rocks"
+    ],
+    "confusedWith": "Magnetite, hematite, chromite"
+  },
+  {
+    "name": "Chromite",
+    "wikiTitle": "Chromite",
+    "category": "Oxide / spinel group",
+    "formula": "FeCr₂O₄",
+    "hardness": "5.5",
+    "color": "Brownish black to black",
+    "streak": "Brown",
+    "luster": "Submetallic to metallic",
+    "cleavage": "None",
+    "habit": "Massive, granular, octahedral crystals rare",
+    "idTips": [
+      "Brown streak helps separate it from magnetite",
+      "Usually black, dense, and granular",
+      "Common in ultramafic rocks and chromite seams",
+      "Weak to no magnetism compared with magnetite"
+    ],
+    "confusedWith": "Magnetite, ilmenite, black spinel"
+  },
+  {
+    "name": "Spinel",
+    "wikiTitle": "Spinel",
+    "category": "Oxide / spinel group",
+    "formula": "MgAl₂O₄",
+    "hardness": "7.5–8",
+    "color": "Red, pink, blue, purple, black, brown, colorless",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "None; conchoidal fracture",
+    "habit": "Octahedral crystals, rounded grains",
+    "idTips": [
+      "Hard octahedral crystals are classic",
+      "No cleavage and glassy luster",
+      "Gem spinel can resemble ruby or sapphire",
+      "Common in marbles and some igneous/metamorphic rocks"
+    ],
+    "confusedWith": "Corundum, garnet, magnetite"
+  },
+  {
+    "name": "Zircon",
+    "wikiTitle": "Zircon",
+    "category": "Silicate / nesosilicate",
+    "formula": "ZrSiO₄",
+    "hardness": "7.5",
+    "color": "Brown, reddish brown, yellow, green, colorless, blue",
+    "streak": "White",
+    "luster": "Vitreous to adamantine",
+    "cleavage": "Poor",
+    "habit": "Short tetragonal prisms, grains",
+    "idTips": [
+      "High luster and high density for its size",
+      "Often forms small tetragonal prisms",
+      "Harder than quartz",
+      "Common accessory mineral in igneous and sedimentary rocks"
+    ],
+    "confusedWith": "Garnet, titanite, corundum"
+  },
+  {
+    "name": "Tourmaline",
+    "wikiTitle": "Tourmaline",
+    "category": "Silicate / cyclosilicate",
+    "formula": "Complex borosilicate group",
+    "hardness": "7–7.5",
+    "color": "Black, pink, green, blue, multicolor",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor to none; uneven fracture",
+    "habit": "Long striated prisms, triangular cross-sections",
+    "idTips": [
+      "Long prisms with lengthwise striations",
+      "Triangular or rounded triangular cross-section is common",
+      "Black schorl is very common in granites and pegmatites",
+      "Hard and lacks obvious cleavage"
+    ],
+    "confusedWith": "Hornblende, beryl, epidote"
+  },
+  {
+    "name": "Beryl",
+    "wikiTitle": "Beryl",
+    "category": "Silicate / cyclosilicate",
+    "formula": "Be₃Al₂Si₆O₁₈",
+    "hardness": "7.5–8",
+    "color": "Green, blue, yellow, pink, colorless, white",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor basal cleavage",
+    "habit": "Hexagonal prisms, massive columns",
+    "idTips": [
+      "Hard hexagonal prisms are typical",
+      "Aquamarine is blue beryl; emerald is green beryl",
+      "Usually lacks strong cleavage",
+      "Often found in granitic pegmatites"
+    ],
+    "confusedWith": "Apatite, quartz, tourmaline"
+  },
+  {
+    "name": "Topaz",
+    "wikiTitle": "Topaz",
+    "category": "Silicate / nesosilicate",
+    "formula": "Al₂SiO₄(F,OH)₂",
+    "hardness": "8",
+    "color": "Colorless, blue, yellow, brown, pink, orange",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Prismatic crystals with striations",
+    "idTips": [
+      "Hardness 8 but has perfect basal cleavage",
+      "Prismatic crystals often have vertical striations",
+      "Common colorless, blue, yellow, or sherry colors",
+      "Feels heavy compared with quartz"
+    ],
+    "confusedWith": "Quartz, beryl, fluorite"
+  },
+  {
+    "name": "Kyanite",
+    "wikiTitle": "Kyanite",
+    "category": "Silicate / aluminosilicate",
+    "formula": "Al₂SiO₅",
+    "hardness": "4.5 parallel, 6.5–7 across",
+    "color": "Blue, gray, white, green, black",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction, good in another",
+    "habit": "Bladed, elongated crystals",
+    "idTips": [
+      "Blue bladed crystals are classic",
+      "Different hardness by direction is a key clue",
+      "Perfect cleavage along blades",
+      "Index mineral in metamorphic rocks"
+    ],
+    "confusedWith": "Sillimanite, blue tourmaline, lazulite"
+  },
+  {
+    "name": "Sillimanite",
+    "wikiTitle": "Sillimanite",
+    "category": "Silicate / aluminosilicate",
+    "formula": "Al₂SiO₅",
+    "hardness": "6.5–7.5",
+    "color": "White, gray, brown, greenish",
+    "streak": "White",
+    "luster": "Vitreous to silky",
+    "cleavage": "Good in one direction",
+    "habit": "Fibrous, columnar, prismatic needles",
+    "idTips": [
+      "Often fibrous or needle-like in high-grade metamorphic rocks",
+      "Hard and generally pale gray to brown",
+      "Unlike kyanite, hardness is not strongly directional in hand sample",
+      "Common in gneiss and schist"
+    ],
+    "confusedWith": "Kyanite, fibrolite, tremolite"
+  },
+  {
+    "name": "Andalusite",
+    "wikiTitle": "Andalusite",
+    "category": "Silicate / aluminosilicate",
+    "formula": "Al₂SiO₅",
+    "hardness": "6.5–7.5",
+    "color": "Pink, brown, gray, green, white",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Good in one direction",
+    "habit": "Square prisms, cross-shaped chiastolite variety",
+    "idTips": [
+      "Square cross-sections are common",
+      "Chiastolite variety shows dark cross pattern",
+      "Occurs in contact metamorphic rocks",
+      "Hard and nonmetallic"
+    ],
+    "confusedWith": "Staurolite, garnet, sillimanite"
+  },
+  {
+    "name": "Staurolite",
+    "wikiTitle": "Staurolite",
+    "category": "Silicate / nesosilicate",
+    "formula": "Fe₂Al₉Si₄O₂₃(OH)",
+    "hardness": "7–7.5",
+    "color": "Reddish brown, dark brown, blackish brown",
+    "streak": "White to gray",
+    "luster": "Vitreous to resinous",
+    "cleavage": "Poor",
+    "habit": "Prismatic crystals, common cross twins",
+    "idTips": [
+      "Famous for cross-shaped twins",
+      "Brown, hard, resinous crystals in schist",
+      "Often occurs with garnet, kyanite, and mica",
+      "Poor cleavage and high hardness"
+    ],
+    "confusedWith": "Andalusite, garnet, brown tourmaline"
+  },
+  {
+    "name": "Titanite",
+    "wikiTitle": "Titanite",
+    "category": "Silicate / nesosilicate",
+    "formula": "CaTiSiO₅",
+    "hardness": "5–5.5",
+    "color": "Brown, yellow, green, black",
+    "streak": "White to reddish white",
+    "luster": "Adamantine to resinous",
+    "cleavage": "Good",
+    "habit": "Wedge-shaped crystals",
+    "idTips": [
+      "Wedge-shaped crystals are a major clue",
+      "Often brown, yellow-green, or green with high luster",
+      "Also called sphene",
+      "Common accessory in metamorphic and igneous rocks"
+    ],
+    "confusedWith": "Epidote, zircon, garnet"
+  },
+  {
+    "name": "Monazite",
+    "wikiTitle": "Monazite",
+    "category": "Phosphate",
+    "formula": "(Ce,La,Nd,Th)PO₄",
+    "hardness": "5–5.5",
+    "color": "Yellow-brown, reddish brown, brown, greenish",
+    "streak": "White to pale brown",
+    "luster": "Resinous to vitreous",
+    "cleavage": "Good in one direction",
+    "habit": "Small prismatic or tabular crystals, grains",
+    "idTips": [
+      "Dense yellow-brown accessory mineral",
+      "Often in heavy mineral sands and granites",
+      "May be weakly radioactive due to thorium",
+      "Usually small crystals or rounded grains"
+    ],
+    "confusedWith": "Zircon, titanite, xenotime"
+  },
+  {
+    "name": "Graphite",
+    "wikiTitle": "Graphite",
+    "category": "Native element / carbon",
+    "formula": "C",
+    "hardness": "1–2",
+    "color": "Steel-gray to black",
+    "streak": "Black",
+    "luster": "Metallic to dull",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Flakes, foliated masses, earthy masses",
+    "idTips": [
+      "Writes on paper and feels greasy",
+      "Very soft with black streak",
+      "Metallic gray flakes or masses",
+      "Low density compared with galena"
+    ],
+    "confusedWith": "Molybdenite, galena, hematite"
+  },
+  {
+    "name": "Sulfur",
+    "wikiTitle": "Sulfur",
+    "category": "Native element",
+    "formula": "S",
+    "hardness": "1.5–2.5",
+    "color": "Bright yellow to yellow-brown",
+    "streak": "White to pale yellow",
+    "luster": "Resinous to greasy",
+    "cleavage": "Poor",
+    "habit": "Crystals, crusts, powdery masses",
+    "idTips": [
+      "Bright yellow color and resinous luster",
+      "Soft and lightweight",
+      "Often associated with volcanic or evaporite settings",
+      "Can have sulfur odor when rubbed or heated; avoid heating specimens indoors"
+    ],
+    "confusedWith": "Orpiment, yellow calcite, carnotite"
+  },
+  {
+    "name": "Native Copper",
+    "wikiTitle": "Native copper",
+    "category": "Native element",
+    "formula": "Cu",
+    "hardness": "2.5–3",
+    "color": "Copper-red, brown tarnish, green oxidation",
+    "streak": "Copper-red",
+    "luster": "Metallic",
+    "cleavage": "None; hackly fracture",
+    "habit": "Dendritic, wire, massive, nuggets",
+    "idTips": [
+      "Copper-red metallic color on fresh surfaces",
+      "Malleable; bends rather than shatters",
+      "Green malachite or blue azurite coatings may occur",
+      "Dendritic or wire forms are common collector pieces"
+    ],
+    "confusedWith": "Bornite, cuprite, tarnished pyrite"
+  },
+  {
+    "name": "Native Silver",
+    "wikiTitle": "Silver",
+    "category": "Native element",
+    "formula": "Ag",
+    "hardness": "2.5–3",
+    "color": "Silver-white when fresh, dark gray to black tarnish",
+    "streak": "Silver-white",
+    "luster": "Metallic",
+    "cleavage": "None; hackly fracture",
+    "habit": "Wires, dendrites, plates, nuggets",
+    "idTips": [
+      "Malleable metallic silver color when fresh",
+      "Tarnishes dark gray or black",
+      "Often forms wires or dendritic masses",
+      "Much heavier than aluminum-looking minerals"
+    ],
+    "confusedWith": "Galena, arsenopyrite, mercury amalgams"
+  },
+  {
+    "name": "Native Gold",
+    "wikiTitle": "Gold",
+    "category": "Native element",
+    "formula": "Au",
+    "hardness": "2.5–3",
+    "color": "Metallic golden yellow",
+    "streak": "Golden yellow",
+    "luster": "Metallic",
+    "cleavage": "None; hackly fracture",
+    "habit": "Nuggets, grains, wires, leaves",
+    "idTips": [
+      "Golden color remains the same in streak and shade",
+      "Soft, malleable, and very dense",
+      "Does not tarnish like pyrite or chalcopyrite",
+      "Can be flattened rather than broken"
+    ],
+    "confusedWith": "Pyrite, chalcopyrite, mica flakes"
+  },
+  {
+    "name": "Cinnabar",
+    "wikiTitle": "Cinnabar",
+    "category": "Sulfide",
+    "formula": "HgS",
+    "hardness": "2–2.5",
+    "color": "Scarlet red to brownish red",
+    "streak": "Scarlet red",
+    "luster": "Adamantine to dull",
+    "cleavage": "Perfect in one direction",
+    "habit": "Crystals, granular, earthy coatings",
+    "idTips": [
+      "Bright red streak and high density",
+      "Soft mercury sulfide mineral",
+      "Often occurs as red coatings or crystals with quartz/calcite",
+      "Handle carefully; avoid dust"
+    ],
+    "confusedWith": "Realgar, hematite, cuprite"
+  },
+  {
+    "name": "Realgar",
+    "wikiTitle": "Realgar",
+    "category": "Sulfide / arsenic sulfide",
+    "formula": "As₄S₄",
+    "hardness": "1.5–2",
+    "color": "Orange-red to red",
+    "streak": "Orange-red",
+    "luster": "Resinous",
+    "cleavage": "Good",
+    "habit": "Prismatic crystals, granular masses, crusts",
+    "idTips": [
+      "Orange-red arsenic sulfide with resinous luster",
+      "Very soft and light-sensitive",
+      "Often associated with orpiment and hot-spring deposits",
+      "Handle carefully; avoid dust and prolonged bright light"
+    ],
+    "confusedWith": "Cinnabar, crocoite, red sulfur coatings"
+  },
+  {
+    "name": "Orpiment",
+    "wikiTitle": "Orpiment",
+    "category": "Sulfide / arsenic sulfide",
+    "formula": "As₂S₃",
+    "hardness": "1.5–2",
+    "color": "Lemon yellow to orange-yellow",
+    "streak": "Pale yellow",
+    "luster": "Resinous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Foliated, columnar, massive, crusts",
+    "idTips": [
+      "Bright yellow arsenic sulfide, often with realgar",
+      "Very soft with resinous/pearly luster",
+      "Thin flakes may be flexible",
+      "Handle carefully; avoid dust"
+    ],
+    "confusedWith": "Sulfur, yellow calcite, carnotite"
+  },
+  {
+    "name": "Stibnite",
+    "wikiTitle": "Stibnite",
+    "category": "Sulfide",
+    "formula": "Sb₂S₃",
+    "hardness": "2",
+    "color": "Lead-gray, steel-gray",
+    "streak": "Lead-gray to black",
+    "luster": "Metallic",
+    "cleavage": "Perfect in one direction",
+    "habit": "Long bladed or needle crystals, radiating sprays",
+    "idTips": [
+      "Long metallic gray blades are classic",
+      "Very soft and heavy-looking",
+      "Perfect cleavage along length",
+      "Antimony ore mineral; handle fragile sprays carefully"
+    ],
+    "confusedWith": "Galena, graphite, bismuthinite"
+  },
+  {
+    "name": "Molybdenite",
+    "wikiTitle": "Molybdenite",
+    "category": "Sulfide",
+    "formula": "MoS₂",
+    "hardness": "1–1.5",
+    "color": "Lead-gray to bluish gray",
+    "streak": "Bluish gray",
+    "luster": "Metallic",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Platy flakes, foliated masses",
+    "idTips": [
+      "Very soft metallic flakes with greasy feel",
+      "Leaves a bluish-gray mark, unlike graphite's black mark",
+      "Flexible thin flakes",
+      "Common in granites and porphyry deposits"
+    ],
+    "confusedWith": "Graphite, galena, hematite"
+  },
+  {
+    "name": "Scheelite",
+    "wikiTitle": "Scheelite",
+    "category": "Tungstate",
+    "formula": "CaWO₄",
+    "hardness": "4.5–5",
+    "color": "White, yellow, brown, orange, gray",
+    "streak": "White",
+    "luster": "Vitreous to adamantine",
+    "cleavage": "Distinct",
+    "habit": "Dipyramidal crystals, granular masses",
+    "idTips": [
+      "Often fluoresces bright blue-white under shortwave UV",
+      "Heavy for its size",
+      "May form stubby dipyramidal crystals",
+      "Important tungsten ore"
+    ],
+    "confusedWith": "Calcite, powellite, quartz"
+  },
+  {
+    "name": "Wolframite",
+    "wikiTitle": "Wolframite",
+    "category": "Tungstate",
+    "formula": "(Fe,Mn)WO₄",
+    "hardness": "4–4.5",
+    "color": "Black, brownish black",
+    "streak": "Dark brown to black",
+    "luster": "Submetallic to resinous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Bladed crystals, tabular crystals, masses",
+    "idTips": [
+      "Heavy black to brown tungsten ore",
+      "Commonly bladed with one excellent cleavage",
+      "Dark brown-black streak",
+      "Often found in quartz veins with cassiterite"
+    ],
+    "confusedWith": "Columbite, hematite, black tourmaline"
+  },
+  {
+    "name": "Cassiterite",
+    "wikiTitle": "Cassiterite",
+    "category": "Oxide",
+    "formula": "SnO₂",
+    "hardness": "6–7",
+    "color": "Brown, black, reddish brown, yellow",
+    "streak": "White to pale brown",
+    "luster": "Adamantine to submetallic",
+    "cleavage": "Poor",
+    "habit": "Prismatic crystals, grains, botryoidal wood tin",
+    "idTips": [
+      "Very dense tin oxide with high luster",
+      "Brown to black crystals often striated",
+      "Harder than a knife and heavier than quartz",
+      "Common in stream placers and tin veins"
+    ],
+    "confusedWith": "Rutile, sphalerite, garnet"
+  },
+  {
+    "name": "Uraninite",
+    "wikiTitle": "Uraninite",
+    "category": "Oxide",
+    "formula": "UO₂",
+    "hardness": "5–6",
+    "color": "Black, brownish black",
+    "streak": "Brownish black to olive green",
+    "luster": "Submetallic, greasy, dull",
+    "cleavage": "Poor",
+    "habit": "Cubic crystals, massive, botryoidal",
+    "idTips": [
+      "Very heavy black uranium oxide",
+      "Usually radioactive; requires safe handling and storage",
+      "Often greasy or pitchy-looking in massive form",
+      "May occur with yellow/orange uranium alteration minerals"
+    ],
+    "confusedWith": "Magnetite, pitchblende, black hematite"
+  },
+  {
+    "name": "Brucite",
+    "wikiTitle": "Brucite",
+    "category": "Hydroxide",
+    "formula": "Mg(OH)₂",
+    "hardness": "2.5",
+    "color": "White, pale green, blue, yellow, gray",
+    "streak": "White",
+    "luster": "Pearly to waxy",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Platy, fibrous, massive, botryoidal",
+    "idTips": [
+      "Soft magnesium hydroxide with pearly cleavage",
+      "Often white, pale green, or yellow",
+      "Flexible plates may occur",
+      "Associated with serpentine and altered ultramafic rocks"
+    ],
+    "confusedWith": "Talc, gypsum, calcite"
+  },
+  {
+    "name": "Nepheline",
+    "wikiTitle": "Nepheline",
+    "category": "Silicate / feldspathoid",
+    "formula": "(Na,K)AlSiO₄",
+    "hardness": "5.5–6",
+    "color": "White, gray, colorless, brownish",
+    "streak": "White",
+    "luster": "Vitreous to greasy",
+    "cleavage": "Poor",
+    "habit": "Massive grains, hexagonal prisms",
+    "idTips": [
+      "Common feldspathoid in silica-poor igneous rocks",
+      "Often greasy luster on broken surfaces",
+      "Hardness around 6 but lacks feldspar cleavage",
+      "Usually identified by rock context such as nepheline syenite"
+    ],
+    "confusedWith": "Feldspar, quartz, scapolite"
+  },
+  {
+    "name": "Leucite",
+    "wikiTitle": "Leucite",
+    "category": "Silicate / feldspathoid",
+    "formula": "KAlSi₂O₆",
+    "hardness": "5.5–6",
+    "color": "White, gray, colorless",
+    "streak": "White",
+    "luster": "Vitreous to dull",
+    "cleavage": "Poor",
+    "habit": "Trapezohedral crystals, grains",
+    "idTips": [
+      "White to gray trapezohedral crystals in volcanic rocks",
+      "Occurs in potassium-rich, silica-poor lavas",
+      "No strong cleavage and hardness near 6",
+      "Crystal shape may resemble garnet but color/context differ"
+    ],
+    "confusedWith": "Analcime, garnet, nepheline"
+  },
+  {
+    "name": "Sodalite",
+    "wikiTitle": "Sodalite",
+    "category": "Silicate / feldspathoid",
+    "formula": "Na₈(Al₆Si₆O₂₄)Cl₂",
+    "hardness": "5.5–6",
+    "color": "Royal blue, blue-gray, white, gray, pink",
+    "streak": "White",
+    "luster": "Vitreous to greasy",
+    "cleavage": "Poor",
+    "habit": "Massive, granular, rare crystals",
+    "idTips": [
+      "Rich blue massive mineral, often with white calcite veins",
+      "Harder than calcite but softer than quartz",
+      "Usually lacks pyrite flecks found in lapis lazuli",
+      "Common in alkaline igneous rocks"
+    ],
+    "confusedWith": "Lazurite, lapis lazuli, azurite"
+  },
+  {
+    "name": "Lazurite",
+    "wikiTitle": "Lazurite",
+    "category": "Silicate / feldspathoid",
+    "formula": "(Na,Ca)₈(AlSiO₄)₆(SO₄,S,Cl)₂",
+    "hardness": "5–5.5",
+    "color": "Deep blue to violet-blue",
+    "streak": "Light blue",
+    "luster": "Vitreous to dull",
+    "cleavage": "Poor",
+    "habit": "Massive, granular crystals",
+    "idTips": [
+      "Main blue mineral in lapis lazuli",
+      "Often occurs with calcite and pyrite flecks",
+      "Light blue streak and deep blue body color",
+      "Softer than quartz"
+    ],
+    "confusedWith": "Sodalite, azurite, hauyne"
+  },
+  {
+    "name": "Scapolite",
+    "wikiTitle": "Scapolite",
+    "category": "Silicate / tectosilicate",
+    "formula": "Na₄Al₃Si₉O₂₄Cl to Ca₄Al₆Si₆O₂₄CO₃",
+    "hardness": "5–6",
+    "color": "White, gray, yellow, pink, violet",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Good to distinct",
+    "habit": "Prismatic crystals, massive grains",
+    "idTips": [
+      "Prismatic crystals with square-ish cross sections",
+      "Often white to gray or yellow in metamorphic rocks",
+      "Can resemble feldspar but has different cleavage and habit",
+      "Some varieties fluoresce"
+    ],
+    "confusedWith": "Feldspar, quartz, beryl"
+  },
+  {
+    "name": "Vesuvianite",
+    "wikiTitle": "Vesuvianite",
+    "category": "Silicate / sorosilicate",
+    "formula": "Ca₁₀(Mg,Fe)₂Al₄(SiO₄)₅(Si₂O₇)₂(OH,F)₄",
+    "hardness": "6–7",
+    "color": "Green, brown, yellow, blue, purple",
+    "streak": "White",
+    "luster": "Vitreous to resinous",
+    "cleavage": "Poor",
+    "habit": "Prismatic crystals, granular masses",
+    "idTips": [
+      "Common in skarns and metamorphosed limestones",
+      "Green to brown prismatic crystals are typical",
+      "Hardness and resinous luster can resemble garnet/epidote",
+      "Often associated with grossular garnet and diopside"
+    ],
+    "confusedWith": "Epidote, idocrase, garnet"
+  },
+  {
+    "name": "Wollastonite",
+    "wikiTitle": "Wollastonite",
+    "category": "Silicate / inosilicate",
+    "formula": "CaSiO₃",
+    "hardness": "4.5–5",
+    "color": "White, gray, pale green, brown",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in two directions",
+    "habit": "Bladed, fibrous, massive",
+    "idTips": [
+      "White bladed mineral in metamorphosed limestone/skarn",
+      "Two cleavages and splintery habit",
+      "Does not fizz strongly like calcite",
+      "Usually softer than quartz and harder than gypsum"
+    ],
+    "confusedWith": "Tremolite, calcite, pectolite"
+  },
+  {
+    "name": "Prehnite",
+    "wikiTitle": "Prehnite",
+    "category": "Silicate / phyllosilicate",
+    "formula": "Ca₂Al(AlSi₃O₁₀)(OH)₂",
+    "hardness": "6–6.5",
+    "color": "Pale green, yellow-green, white, gray",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Distinct",
+    "habit": "Botryoidal, globular, tabular crystals, radial aggregates",
+    "idTips": [
+      "Pale apple-green botryoidal or radiating clusters are common",
+      "Harder than calcite and does not fizz",
+      "Pearly to vitreous luster",
+      "Often occurs with zeolites in basalt cavities"
+    ],
+    "confusedWith": "Serpentine, fluorite, smithsonite"
+  },
+  {
+    "name": "Natrolite",
+    "wikiTitle": "Natrolite",
+    "category": "Zeolite / tectosilicate",
+    "formula": "Na₂Al₂Si₃O₁₀·2H₂O",
+    "hardness": "5–5.5",
+    "color": "White, colorless, gray, pinkish",
+    "streak": "White",
+    "luster": "Vitreous to silky",
+    "cleavage": "Perfect in one direction",
+    "habit": "Needle-like sprays, radiating fibers, prismatic crystals",
+    "idTips": [
+      "White needle sprays in basalt cavities are classic",
+      "Zeolite commonly associated with stilbite, heulandite, and apophyllite",
+      "Slender radiating habit is a strong clue",
+      "Harder than gypsum but softer than quartz"
+    ],
+    "confusedWith": "Scolecite, mesolite, pectolite"
+  },
+  {
+    "name": "Stilbite",
+    "wikiTitle": "Stilbite",
+    "category": "Zeolite / tectosilicate",
+    "formula": "NaCa₄(Si₂₇Al₉)O₇₂·28H₂O",
+    "hardness": "3.5–4",
+    "color": "White, peach, pink, yellow, brown",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Sheaf-like bundles, bow-tie aggregates, tabular crystals",
+    "idTips": [
+      "Bow-tie or sheaf-like crystal bundles are common",
+      "Pearly luster on cleavage surfaces",
+      "Often peach, white, or pink in basalt cavities",
+      "Associated with other zeolites and apophyllite"
+    ],
+    "confusedWith": "Heulandite, laumontite, calcite"
+  },
+  {
+    "name": "Heulandite",
+    "wikiTitle": "Heulandite",
+    "category": "Zeolite / tectosilicate",
+    "formula": "(Ca,Na)₂-₃Al₃(Al,Si)₂Si₁₃O₃₆·12H₂O",
+    "hardness": "3.5–4",
+    "color": "White, pink, peach, red, green, brown",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Tabular crystals, sheaves, clusters",
+    "idTips": [
+      "Tabular zeolite crystals often pearly on cleavage",
+      "Commonly pink/peach/white in basalt cavities",
+      "Associated with stilbite, calcite, and apophyllite",
+      "Softer than quartz and does not fizz like calcite"
+    ],
+    "confusedWith": "Stilbite, calcite, chabazite"
+  },
+  {
+    "name": "Apophyllite",
+    "wikiTitle": "Apophyllite",
+    "category": "Phyllosilicate group",
+    "formula": "KCa₄Si₈O₂₀(F,OH)·8H₂O",
+    "hardness": "4.5–5",
+    "color": "Colorless, white, green, pink, yellow",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Square prismatic crystals, pyramidal terminations, clusters",
+    "idTips": [
+      "Glassy square crystals with pyramidal tips are common",
+      "Perfect cleavage gives pearly basal faces",
+      "Often found with zeolites in basalt cavities",
+      "Can be colorless, white, or green"
+    ],
+    "confusedWith": "Quartz, calcite, fluorite"
+  },
+  {
+    "name": "Glauconite",
+    "wikiTitle": "Glauconite",
+    "category": "Mica-like phyllosilicate",
+    "formula": "(K,Na)(Fe,Al,Mg)₂(Si,Al)₄O₁₀(OH)₂",
+    "hardness": "2",
+    "color": "Olive green, dark green, blue-green",
+    "streak": "Pale green",
+    "luster": "Dull to earthy",
+    "cleavage": "Micaceous, usually not visible",
+    "habit": "Rounded pellets, grains, earthy masses",
+    "idTips": [
+      "Green pellets or grains in marine sandstones are common",
+      "Soft and earthy rather than glassy",
+      "Often indicates marine sedimentary environment",
+      "Usually identified by context and green granular appearance"
+    ],
+    "confusedWith": "Chlorite, celadonite, green clay"
+  },
+  {
+    "name": "Jadeite",
+    "wikiTitle": "Jadeite",
+    "category": "Silicate / pyroxene",
+    "formula": "NaAlSi₂O₆",
+    "hardness": "6.5–7",
+    "color": "Green, white, lavender, yellow, black",
+    "streak": "White",
+    "luster": "Vitreous to greasy",
+    "cleavage": "Good but difficult in tough masses",
+    "habit": "Massive, granular, fibrous-tough aggregates",
+    "idTips": [
+      "Very tough, compact jade mineral with greasy luster",
+      "Fine-grained masses can be green, white, or lavender",
+      "Harder than serpentine and nephrite is amphibole, not jadeite",
+      "Often requires density/refractive tests for certainty"
+    ],
+    "confusedWith": "Nephrite, serpentine, aventurine"
+  },
+  {
+    "name": "Glaucophane",
+    "wikiTitle": "Glaucophane",
+    "category": "Silicate / amphibole",
+    "formula": "Na₂(Mg₃Al₂)Si₈O₂₂(OH)₂",
+    "hardness": "5–6",
+    "color": "Blue, blue-gray, lavender-blue, dark blue",
+    "streak": "Gray-blue",
+    "luster": "Vitreous to silky",
+    "cleavage": "Two amphibole cleavages at about 56° and 124°",
+    "habit": "Bladed, fibrous, prismatic crystals",
+    "idTips": [
+      "Blue amphibole in blueschist is the key clue",
+      "Bladed to fibrous crystals with amphibole cleavage",
+      "Usually occurs in high-pressure metamorphic rocks",
+      "Distinct from blue sodalite/lazurite by fibrous amphibole habit"
+    ],
+    "confusedWith": "Kyanite, riebeckite, blue tourmaline"
+  },
+  {
+    "name": "Chabazite",
+    "wikiTitle": "Chabazite",
+    "category": "Zeolite / tectosilicate",
+    "formula": "(Ca,K₂,Na₂,Mg)Al₂Si₄O₁₂·6H₂O",
+    "hardness": "4–5",
+    "color": "Colorless, white, pink, orange, red, yellow",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Distinct to poor",
+    "habit": "Rhombohedral crystals, pseudo-cubes, clusters",
+    "idTips": [
+      "Zeolite that often forms rhombohedral crystals resembling cubes",
+      "Common in basalt cavities",
+      "Usually colorless, white, pink, or orange",
+      "Associated with calcite, heulandite, and other zeolites"
+    ],
+    "confusedWith": "Calcite, analcime, heulandite"
+  },
+  {
+    "name": "Pyrrhotite",
+    "wikiTitle": "Pyrrhotite",
+    "category": "Sulfide",
+    "formula": "Fe₁₋ₓS",
+    "hardness": "3.5–4.5",
+    "color": "Bronze, brownish bronze, dark brown",
+    "streak": "Dark gray-black",
+    "luster": "Metallic",
+    "cleavage": "Poor",
+    "habit": "Massive, granular, tabular crystals",
+    "idTips": [
+      "Bronze metallic iron sulfide, usually weakly magnetic",
+      "Darker and browner than pyrite/chalcopyrite",
+      "Often massive or granular",
+      "Can tarnish brown"
+    ],
+    "confusedWith": "Pyrite, chalcopyrite, bornite"
+  },
+  {
+    "name": "Arsenopyrite",
+    "wikiTitle": "Arsenopyrite",
+    "category": "Sulfide",
+    "formula": "FeAsS",
+    "hardness": "5.5–6",
+    "color": "Silver-white to steel-gray",
+    "streak": "Black to dark gray",
+    "luster": "Metallic",
+    "cleavage": "Poor",
+    "habit": "Prismatic crystals, masses, striated crystals",
+    "idTips": [
+      "Silvery metallic crystals, often wedge/prismatic",
+      "Harder than galena and gives dark streak",
+      "Garlic odor may occur if struck; avoid inhaling dust",
+      "Common in gold-bearing quartz veins"
+    ],
+    "confusedWith": "Pyrite, marcasite, löllingite"
+  },
+  {
+    "name": "Covellite",
+    "wikiTitle": "Covellite",
+    "category": "Sulfide",
+    "formula": "CuS",
+    "hardness": "1.5–2",
+    "color": "Indigo blue, purple-blue, iridescent",
+    "streak": "Lead-gray to black",
+    "luster": "Metallic to submetallic",
+    "cleavage": "Perfect basal cleavage",
+    "habit": "Platy crystals, coatings, massive",
+    "idTips": [
+      "Deep indigo-blue metallic color is distinctive",
+      "Very soft and often forms coatings on copper ores",
+      "Purple-blue iridescence may be present",
+      "Common secondary copper sulfide"
+    ],
+    "confusedWith": "Bornite, chalcocite, azurite"
+  },
+  {
+    "name": "Cuprite",
+    "wikiTitle": "Cuprite",
+    "category": "Oxide",
+    "formula": "Cu₂O",
+    "hardness": "3.5–4",
+    "color": "Deep red, brownish red, blackish red",
+    "streak": "Brownish red",
+    "luster": "Adamantine, submetallic, earthy",
+    "cleavage": "Poor",
+    "habit": "Cubic, octahedral, massive, earthy",
+    "idTips": [
+      "Red copper oxide, often with malachite/azurite",
+      "Brownish red streak",
+      "Octahedral crystals can be very lustrous",
+      "Heavier and darker than many red minerals"
+    ],
+    "confusedWith": "Cinnabar, garnet, hematite"
+  },
+  {
+    "name": "Acanthite",
+    "wikiTitle": "Acanthite",
+    "category": "Sulfide / silver ore",
+    "formula": "Ag₂S",
+    "hardness": "2–2.5",
+    "color": "Lead-gray to black",
+    "streak": "Shiny gray-black",
+    "luster": "Metallic",
+    "cleavage": "Indistinct; sectile fracture",
+    "habit": "Massive, tarnished grains, distorted crystals",
+    "idTips": [
+      "Very soft silver sulfide that can be cut or scratched easily",
+      "Dark gray-black metallic look, commonly tarnished",
+      "High specific gravity for its size",
+      "Often associated with native silver and other silver ores"
+    ],
+    "confusedWith": "Galena, argentite, tetrahedrite"
+  },
+  {
+    "name": "Adamite",
+    "wikiTitle": "Adamite",
+    "category": "Arsenate",
+    "formula": "Zn₂AsO₄OH",
+    "hardness": "3.5",
+    "color": "Yellow, green, blue-green, violet, colorless",
+    "streak": "White",
+    "luster": "Vitreous to resinous",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Radiating sprays, crusts, small wedge-like crystals",
+    "idTips": [
+      "Bright yellow-green to lime drusy crystals are common",
+      "Often fluoresces green under UV light",
+      "Occurs in oxidized zinc ore zones",
+      "Softer and more resinous than quartz or apatite"
+    ],
+    "confusedWith": "Mimetite, smithsonite, hemimorphite, wavellite"
+  },
+  {
+    "name": "Aegirine",
+    "wikiTitle": "Aegirine",
+    "category": "Silicate / pyroxene",
+    "formula": "NaFe₃+Si₂O₆",
+    "hardness": "6",
+    "color": "Dark green, green-black, black",
+    "streak": "Pale greenish gray",
+    "luster": "Vitreous",
+    "cleavage": "Good in two directions near 90°",
+    "habit": "Long prismatic crystals, sprays, fibrous masses",
+    "idTips": [
+      "Needle-like dark green to black crystals",
+      "Two pyroxene cleavages near right angles",
+      "Common in alkaline igneous rocks",
+      "Green-black color distinguishes it from many other pyroxenes"
+    ],
+    "confusedWith": "Hornblende, augite, tourmaline"
+  },
+  {
+    "name": "Alunite",
+    "wikiTitle": "Alunite",
+    "category": "Sulfate",
+    "formula": "KAl₃(SO₄)₂(OH)₆",
+    "hardness": "3.5–4",
+    "color": "White, gray, pink, yellowish",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Good basal; uneven fracture",
+    "habit": "Massive, granular, earthy, rhombohedral crystals",
+    "idTips": [
+      "Often forms pale earthy or granular masses in altered volcanic rocks",
+      "Softer than quartz and feldspar",
+      "Common in acid-sulfate alteration zones",
+      "May look like kaolinite but is denser and sulfate-rich"
+    ],
+    "confusedWith": "Kaolinite, gypsum, calcite"
+  },
+  {
+    "name": "Analcime",
+    "wikiTitle": "Analcime",
+    "category": "Silicate / zeolite",
+    "formula": "NaAlSi₂O₆·H₂O",
+    "hardness": "5–5.5",
+    "color": "White, colorless, gray, pinkish",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Trapezohedral crystals, granular masses",
+    "idTips": [
+      "Often forms white trapezohedral crystals in basalt cavities",
+      "Zeolite habit with glassy, slightly rounded crystals",
+      "Harder than many zeolites but softer than feldspar",
+      "Common with natrolite, chabazite, and calcite"
+    ],
+    "confusedWith": "Leucite, chabazite, quartz"
+  },
+  {
+    "name": "Anglesite",
+    "wikiTitle": "Anglesite",
+    "category": "Sulfate / lead mineral",
+    "formula": "PbSO₄",
+    "hardness": "2.5–3",
+    "color": "Colorless, white, yellow, gray, blue-gray",
+    "streak": "White",
+    "luster": "Adamantine to resinous",
+    "cleavage": "Good to distinct; conchoidal fracture",
+    "habit": "Tabular crystals, massive crusts, granular",
+    "idTips": [
+      "Very heavy for a pale mineral",
+      "Bright adamantine luster on crystals",
+      "Forms in oxidized zones of lead deposits",
+      "Softer than quartz and usually associated with galena or cerussite"
+    ],
+    "confusedWith": "Cerussite, barite, gypsum"
+  },
+  {
+    "name": "Annabergite",
+    "wikiTitle": "Annabergite",
+    "category": "Arsenate / nickel mineral",
+    "formula": "Ni₃(AsO₄)₂·₈H₂O",
+    "hardness": "1.5–2.5",
+    "color": "Apple green, pale green, gray-green",
+    "streak": "Pale greenish white",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Earthy coatings, crusts, small fibrous crystals",
+    "idTips": [
+      "Apple-green crusts on nickel-bearing ore are typical",
+      "Very soft and often powdery or earthy",
+      "Nickel bloom formed by oxidation of nickel arsenides",
+      "Color is a strong clue, but confirm with softness and setting"
+    ],
+    "confusedWith": "Malachite, conichalcite, annabergite coatings on other minerals"
+  },
+  {
+    "name": "Anthophyllite",
+    "wikiTitle": "Anthophyllite",
+    "category": "Silicate / amphibole",
+    "formula": "(Mg,Fe)₇Si₈O₂₂(OH)₂",
+    "hardness": "5.5–6",
+    "color": "Brown, gray, greenish, tan",
+    "streak": "White to gray",
+    "luster": "Vitreous to silky",
+    "cleavage": "Good in two directions at about 56°/124°",
+    "habit": "Bladed, fibrous, columnar masses",
+    "idTips": [
+      "Amphibole cleavage angles distinguish it from pyroxene",
+      "Brown to gray fibrous or bladed masses",
+      "Common in metamorphosed magnesium-rich rocks",
+      "Harder than talc and serpentine"
+    ],
+    "confusedWith": "Tremolite, actinolite, hornblende"
+  },
+  {
+    "name": "Antigorite",
+    "wikiTitle": "Antigorite",
+    "category": "Silicate / serpentine group",
+    "formula": "(Mg,Fe)₃Si₂O₅(OH)₄",
+    "hardness": "3.5–4",
+    "color": "Green, yellow-green, gray-green",
+    "streak": "White",
+    "luster": "Waxy, pearly, dull",
+    "cleavage": "Perfect basal; splintery fracture",
+    "habit": "Platy, foliated, massive serpentine",
+    "idTips": [
+      "Waxy green serpentine appearance",
+      "Softer than feldspar and quartz",
+      "Often forms folded or platy masses in serpentinite",
+      "May feel slightly slick compared with most silicates"
+    ],
+    "confusedWith": "Serpentine, talc, chlorite"
+  },
+  {
+    "name": "Atacamite",
+    "wikiTitle": "Atacamite",
+    "category": "Halide / copper mineral",
+    "formula": "Cu₂Cl(OH)₃",
+    "hardness": "3–3.5",
+    "color": "Bright green to dark emerald green",
+    "streak": "Apple green",
+    "luster": "Vitreous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Prismatic crystals, crusts, fibrous sprays",
+    "idTips": [
+      "Deep green copper mineral from oxidized copper zones",
+      "Often forms slender prismatic crystals or sparkling crusts",
+      "Softer than quartz and feldspar",
+      "Common in arid copper deposits and old mine specimens"
+    ],
+    "confusedWith": "Malachite, brochantite, dioptase"
+  },
+  {
+    "name": "Benitoite",
+    "wikiTitle": "Benitoite",
+    "category": "Silicate / barium titanium silicate",
+    "formula": "BaTiSi₃O₉",
+    "hardness": "6–6.5",
+    "color": "Blue, colorless, white, rare pink",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Flattened triangular crystals, grains",
+    "idTips": [
+      "Intense blue triangular crystals are classic",
+      "Strong fluorescence under shortwave UV is common",
+      "Harder than apatite but softer than quartz",
+      "Often associated with natrolite in its famous California locality"
+    ],
+    "confusedWith": "Sapphire, blue spinel, cordierite"
+  },
+  {
+    "name": "Bismuthinite",
+    "wikiTitle": "Bismuthinite",
+    "category": "Sulfide / bismuth ore",
+    "formula": "Bi₂S₃",
+    "hardness": "2",
+    "color": "Lead-gray to tin-white",
+    "streak": "Lead-gray",
+    "luster": "Metallic",
+    "cleavage": "Perfect in one direction",
+    "habit": "Needles, acicular sprays, massive aggregates",
+    "idTips": [
+      "Very soft metallic gray mineral",
+      "Bladed or needle-like crystals can be striated",
+      "High density and bismuth association are clues",
+      "Tarnishes dull gray to iridescent tones"
+    ],
+    "confusedWith": "Stibnite, galena, boulangerite"
+  },
+  {
+    "name": "Boehmite",
+    "wikiTitle": "Boehmite",
+    "category": "Oxide-hydroxide / aluminum mineral",
+    "formula": "AlO(OH)",
+    "hardness": "3–3.5",
+    "color": "White, gray, yellowish, reddish brown",
+    "streak": "White",
+    "luster": "Vitreous, pearly, dull",
+    "cleavage": "Perfect in one direction",
+    "habit": "Pisolitic masses, platy crystals, bauxite material",
+    "idTips": [
+      "Common component of bauxite ore",
+      "Light-colored to earthy masses rather than flashy crystals",
+      "Softer than feldspar and usually dull to pearly",
+      "Often associated with gibbsite and diaspore"
+    ],
+    "confusedWith": "Gibbsite, diaspore, kaolinite"
+  },
+  {
+    "name": "Borax",
+    "wikiTitle": "Borax",
+    "category": "Borate",
+    "formula": "Na₂B₄O₇·₁₀H₂O",
+    "hardness": "2–2.5",
+    "color": "White, colorless, grayish",
+    "streak": "White",
+    "luster": "Vitreous to dull",
+    "cleavage": "Good in one direction",
+    "habit": "Prismatic crystals, powdery crusts, evaporite masses",
+    "idTips": [
+      "Very soft white evaporite mineral",
+      "Common in dry lake deposits",
+      "Light weight and soluble feel compared with calcite or gypsum",
+      "Can dehydrate/chalk on exposure to dry air"
+    ],
+    "confusedWith": "Halite, gypsum, ulexite"
+  },
+  {
+    "name": "Boulangerite",
+    "wikiTitle": "Boulangerite",
+    "category": "Sulfosalt / lead-antimony mineral",
+    "formula": "Pb₅Sb₄S₁₁",
+    "hardness": "2.5–3",
+    "color": "Lead-gray to steel-gray",
+    "streak": "Gray-black",
+    "luster": "Metallic",
+    "cleavage": "Indistinct",
+    "habit": "Fibrous masses, hairlike needles, felted aggregates",
+    "idTips": [
+      "Fine metallic gray hairlike fibers are a strong clue",
+      "Heavy lead-bearing sulfosalt",
+      "Softer than most silicates",
+      "Often occurs with galena, sphalerite, and quartz"
+    ],
+    "confusedWith": "Jamesonite, stibnite, bismuthinite"
+  },
+  {
+    "name": "Bournonite",
+    "wikiTitle": "Bournonite",
+    "category": "Sulfosalt",
+    "formula": "PbCuSbS₃",
+    "hardness": "2.5–3",
+    "color": "Steel-gray to black",
+    "streak": "Gray-black",
+    "luster": "Metallic",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Tabular crystals, cogwheel twins, massive grains",
+    "idTips": [
+      "Cogwheel twinned crystals are distinctive when present",
+      "Heavy metallic gray lead-copper-antimony mineral",
+      "Usually found with galena, sphalerite, and tetrahedrite",
+      "Soft compared with pyrite and other brassy sulfides"
+    ],
+    "confusedWith": "Tetrahedrite, galena, chalcocite"
+  },
+  {
+    "name": "Brochantite",
+    "wikiTitle": "Brochantite",
+    "category": "Sulfate / copper mineral",
+    "formula": "Cu₄SO₄(OH)₆",
+    "hardness": "3.5–4",
+    "color": "Emerald green to dark green",
+    "streak": "Pale green",
+    "luster": "Vitreous to silky",
+    "cleavage": "Perfect in one direction",
+    "habit": "Needles, sprays, crusts, fibrous aggregates",
+    "idTips": [
+      "Green copper mineral with acicular or fibrous crystals",
+      "Usually forms in oxidized copper deposits",
+      "Darker and more bladed than many malachite crusts",
+      "Softer than quartz and commonly associated with azurite or malachite"
+    ],
+    "confusedWith": "Malachite, atacamite, conichalcite"
+  },
+  {
+    "name": "Brookite",
+    "wikiTitle": "Brookite",
+    "category": "Oxide / titanium dioxide",
+    "formula": "TiO₂",
+    "hardness": "5.5–6",
+    "color": "Brown, reddish brown, black, yellowish",
+    "streak": "White to pale gray",
+    "luster": "Adamantine to submetallic",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Thin tabular crystals, striated plates",
+    "idTips": [
+      "Thin brown tabular crystals with strong luster",
+      "One of the three common TiO₂ polymorphs",
+      "Heavier and more lustrous than many brown silicates",
+      "Often found with quartz in alpine-type veins"
+    ],
+    "confusedWith": "Rutile, anatase, titanite"
+  },
+  {
+    "name": "Carnotite",
+    "wikiTitle": "Carnotite",
+    "category": "Vanadate / uranium mineral",
+    "formula": "K₂(UO₂)₂(VO₄)₂·₃H₂O",
+    "hardness": "2",
+    "color": "Bright yellow to lemon yellow",
+    "streak": "Yellow",
+    "luster": "Earthy to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Powdery crusts, flakes, earthy coatings",
+    "idTips": [
+      "Bright yellow powdery uranium-vanadium mineral",
+      "Very soft and often forms coatings on sandstone",
+      "Radioactive; handle and store carefully",
+      "Earthy habit separates it from crystalline sulfur or orpiment"
+    ],
+    "confusedWith": "Sulfur, orpiment, autunite"
+  },
+  {
+    "name": "Cerussite",
+    "wikiTitle": "Cerussite",
+    "category": "Carbonate / lead mineral",
+    "formula": "PbCO₃",
+    "hardness": "3–3.5",
+    "color": "Colorless, white, gray, honey, brown",
+    "streak": "White",
+    "luster": "Adamantine to vitreous",
+    "cleavage": "Distinct; brittle fracture",
+    "habit": "Prismatic or reticulated crystals, massive crusts",
+    "idTips": [
+      "Very heavy clear or white carbonate mineral",
+      "High sparkle and adamantine luster",
+      "May form delicate reticulated or twinned crystals",
+      "Reacts weakly with acid compared with calcite"
+    ],
+    "confusedWith": "Anglesite, barite, calcite"
+  },
+  {
+    "name": "Chalcocite",
+    "wikiTitle": "Chalcocite",
+    "category": "Sulfide / copper ore",
+    "formula": "Cu₂S",
+    "hardness": "2.5–3",
+    "color": "Lead-gray, dark gray, black tarnish",
+    "streak": "Lead-gray to black",
+    "luster": "Metallic",
+    "cleavage": "Poor; conchoidal to uneven fracture",
+    "habit": "Massive, granular, pseudohexagonal crystals",
+    "idTips": [
+      "Dark metallic copper sulfide with high density",
+      "Softer than pyrite and chalcopyrite",
+      "Often tarnishes dull black or blue-gray",
+      "Important copper ore in enriched zones"
+    ],
+    "confusedWith": "Bornite, covellite, tetrahedrite"
+  },
+  {
+    "name": "Cobaltite",
+    "wikiTitle": "Cobaltite",
+    "category": "Sulfide-arsenide / cobalt mineral",
+    "formula": "CoAsS",
+    "hardness": "5.5",
+    "color": "Silver-white to steel-gray; may tarnish pinkish",
+    "streak": "Grayish black",
+    "luster": "Metallic",
+    "cleavage": "Good to poor; uneven fracture",
+    "habit": "Cubic, pyritohedral, granular masses",
+    "idTips": [
+      "Bright metallic cobalt ore, often with cubic habit",
+      "Harder than most sulfides in hand sample",
+      "Can tarnish with a reddish or pinkish cast",
+      "Often associated with nickel-cobalt arsenides"
+    ],
+    "confusedWith": "Pyrite, arsenopyrite, skutterudite"
+  },
+  {
+    "name": "Colemanite",
+    "wikiTitle": "Colemanite",
+    "category": "Borate",
+    "formula": "CaB₃O₄(OH)₃·H₂O",
+    "hardness": "4–4.5",
+    "color": "Colorless, white, gray, yellowish",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Short prismatic crystals, nodules, massive evaporite",
+    "idTips": [
+      "White to clear borate from evaporite deposits",
+      "Softer than feldspar but harder than gypsum",
+      "Often has a vitreous luster and blocky crystals",
+      "Commonly found with borax and ulexite"
+    ],
+    "confusedWith": "Ulexite, borax, gypsum"
+  },
+  {
+    "name": "Columbite",
+    "wikiTitle": "Columbite",
+    "category": "Oxide / niobium ore",
+    "formula": "(Fe,Mn)Nb₂O₆",
+    "hardness": "6",
+    "color": "Black to brownish black",
+    "streak": "Dark red-brown to black",
+    "luster": "Submetallic to resinous",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Tabular crystals, massive grains",
+    "idTips": [
+      "Heavy black niobium mineral",
+      "Often occurs in granitic pegmatites",
+      "Brownish-black streak and high density are clues",
+      "Commonly associated with tantalite and cassiterite"
+    ],
+    "confusedWith": "Tantalite, wolframite, magnetite"
+  },
+  {
+    "name": "Conichalcite",
+    "wikiTitle": "Conichalcite",
+    "category": "Arsenate / copper-calcium mineral",
+    "formula": "CaCu(AsO₄)(OH)",
+    "hardness": "4.5",
+    "color": "Yellow-green, grass green, emerald green",
+    "streak": "Pale green",
+    "luster": "Vitreous to greasy",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Botryoidal crusts, drusy coatings, tiny crystals",
+    "idTips": [
+      "Green drusy to botryoidal coatings in oxidized copper zones",
+      "Often more yellow-green than malachite",
+      "No strong banding like malachite",
+      "Common with adamite, duftite, and other arsenates"
+    ],
+    "confusedWith": "Malachite, adamite, duftite"
+  },
+  {
+    "name": "Crocoite",
+    "wikiTitle": "Crocoite",
+    "category": "Chromate / lead mineral",
+    "formula": "PbCrO₄",
+    "hardness": "2.5–3",
+    "color": "Orange-red to scarlet",
+    "streak": "Orange-yellow",
+    "luster": "Adamantine to vitreous",
+    "cleavage": "Distinct; uneven fracture",
+    "habit": "Long prismatic crystals, clusters",
+    "idTips": [
+      "Bright orange-red lead chromate crystals",
+      "Very high luster and heavy feel",
+      "Softer than quartz and most silicates",
+      "Slender crystals are brittle and often occur in clusters"
+    ],
+    "confusedWith": "Wulfenite, realgar, vanadinite"
+  },
+  {
+    "name": "Datolite",
+    "wikiTitle": "Datolite",
+    "category": "Borosilicate",
+    "formula": "CaBSiO₄(OH)",
+    "hardness": "5–5.5",
+    "color": "Colorless, white, pale green, yellow, pink",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Short prismatic crystals, nodules, massive veins",
+    "idTips": [
+      "Glassy pale crystals or nodules in basalt cavities",
+      "Often associated with copper minerals in Michigan-type deposits",
+      "Conchoidal fracture can look quartz-like but hardness is lower",
+      "Usually more blocky than zeolite sprays"
+    ],
+    "confusedWith": "Prehnite, quartz, calcite"
+  },
+  {
+    "name": "Diaspore",
+    "wikiTitle": "Diaspore",
+    "category": "Oxide-hydroxide / aluminum mineral",
+    "formula": "AlO(OH)",
+    "hardness": "6.5–7",
+    "color": "White, gray, yellow, brown, pink, green",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Bladed crystals, foliated masses, bauxite material",
+    "idTips": [
+      "Hard aluminum hydroxide, harder than gibbsite or boehmite",
+      "Perfect cleavage can produce pearly plates",
+      "Common in bauxite and metamorphic aluminum-rich rocks",
+      "Transparent gem material may change color in some lighting"
+    ],
+    "confusedWith": "Boehmite, gibbsite, corundum"
+  },
+  {
+    "name": "Dickite",
+    "wikiTitle": "Dickite",
+    "category": "Clay mineral / kaolin group",
+    "formula": "Al₂Si₂O₅(OH)₄",
+    "hardness": "1.5–2",
+    "color": "White, cream, gray",
+    "streak": "White",
+    "luster": "Pearly to dull",
+    "cleavage": "Perfect basal",
+    "habit": "Platy crystals, clay masses, booklets",
+    "idTips": [
+      "Very soft white clay mineral",
+      "Pearly tiny plates or earthy masses",
+      "Common in hydrothermal alteration zones",
+      "Looks like kaolinite; identification often needs context or lab confirmation"
+    ],
+    "confusedWith": "Kaolinite, nacrite, talc"
+  },
+  {
+    "name": "Eudialyte",
+    "wikiTitle": "Eudialyte",
+    "category": "Silicate / complex zirconium cyclosilicate",
+    "formula": "Complex Na-Ca-Zr silicate",
+    "hardness": "5–5.5",
+    "color": "Red, pink, brown, violet, black",
+    "streak": "White to pale pink",
+    "luster": "Vitreous to greasy",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Granular masses, embedded crystals",
+    "idTips": [
+      "Reddish to pink grains in alkaline rocks are typical",
+      "Often occurs with aegirine and nepheline syenite minerals",
+      "Hardness near feldspar but with greasy-vitreous luster",
+      "Common lapidary material from alkaline complexes"
+    ],
+    "confusedWith": "Garnet, rhodonite, zircon"
+  },
+  {
+    "name": "Euxenite",
+    "wikiTitle": "Euxenite",
+    "category": "Oxide / rare-earth niobate-titanate",
+    "formula": "(Y,Ca,Ce,U,Th)(Nb,Ta,Ti)₂O₆",
+    "hardness": "5.5–6.5",
+    "color": "Black, brown-black",
+    "streak": "Brownish black",
+    "luster": "Submetallic to resinous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Massive grains, prismatic crystals",
+    "idTips": [
+      "Heavy black rare-earth oxide mineral",
+      "Often occurs in granitic pegmatites",
+      "May be slightly radioactive due to uranium/thorium",
+      "Resinous to submetallic luster distinguishes it from ordinary black silicates"
+    ],
+    "confusedWith": "Columbite, tantalite, allanite"
+  },
+  {
+    "name": "Franklinite",
+    "wikiTitle": "Franklinite",
+    "category": "Oxide / spinel group",
+    "formula": "ZnFe₂O₄",
+    "hardness": "5.5–6",
+    "color": "Black",
+    "streak": "Reddish brown to dark brown",
+    "luster": "Submetallic",
+    "cleavage": "None; uneven fracture",
+    "habit": "Octahedral crystals, massive granular ore",
+    "idTips": [
+      "Black octahedral crystals from zinc-manganese deposits are classic",
+      "Reddish-brown streak helps separate it from magnetite",
+      "Weak to moderate magnetism may occur",
+      "Often with willemite and calcite at Franklin-Sterling Hill"
+    ],
+    "confusedWith": "Magnetite, chromite, gahnite"
+  },
+  {
+    "name": "Gahnite",
+    "wikiTitle": "Gahnite",
+    "category": "Oxide / zinc spinel",
+    "formula": "ZnAl₂O₄",
+    "hardness": "7.5–8",
+    "color": "Dark green, blue-green, black, brown",
+    "streak": "Gray to white",
+    "luster": "Vitreous to submetallic",
+    "cleavage": "None; conchoidal fracture",
+    "habit": "Octahedral crystals, grains",
+    "idTips": [
+      "Very hard spinel-group mineral",
+      "Often dark green to blue-green octahedrons",
+      "Will scratch quartz",
+      "Common in metamorphic zinc deposits and pegmatites"
+    ],
+    "confusedWith": "Spinel, franklinite, magnetite"
+  },
+  {
+    "name": "Gibbsite",
+    "wikiTitle": "Gibbsite",
+    "category": "Hydroxide / aluminum mineral",
+    "formula": "Al(OH)₃",
+    "hardness": "2.5–3.5",
+    "color": "White, gray, greenish, reddish",
+    "streak": "White",
+    "luster": "Vitreous, pearly, dull",
+    "cleavage": "Perfect in one direction",
+    "habit": "Platy masses, stalactitic crusts, bauxite material",
+    "idTips": [
+      "Soft aluminum hydroxide common in bauxite",
+      "Pearly cleavage surfaces may appear on platy pieces",
+      "Softer than diaspore and most silicates",
+      "Often earthy or massive rather than well crystallized"
+    ],
+    "confusedWith": "Boehmite, diaspore, kaolinite"
+  },
+  {
+    "name": "Grossular Garnet",
+    "wikiTitle": "Grossular",
+    "category": "Silicate / garnet group",
+    "formula": "Ca₃Al₂(SiO₄)₃",
+    "hardness": "6.5–7.5",
+    "color": "Green, cinnamon, yellow, orange, colorless, brown",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "None; conchoidal fracture",
+    "habit": "Dodecahedral crystals, granular masses",
+    "idTips": [
+      "Garnet habit with no cleavage",
+      "Common in skarns and calcium-rich metamorphic rocks",
+      "Green grossular is lighter than many chromium garnets",
+      "Hardness is higher than glass and most carbonates"
+    ],
+    "confusedWith": "Vesuvianite, epidote, idocrase"
+  },
+  {
+    "name": "Hedenbergite",
+    "wikiTitle": "Hedenbergite",
+    "category": "Silicate / pyroxene",
+    "formula": "CaFeSi₂O₆",
+    "hardness": "5.5–6",
+    "color": "Dark green, black, brownish green",
+    "streak": "White to pale gray",
+    "luster": "Vitreous",
+    "cleavage": "Good in two directions near 90°",
+    "habit": "Prismatic crystals, granular masses",
+    "idTips": [
+      "Dark iron-rich pyroxene with near-90° cleavage",
+      "Common in skarns with garnet, calcite, and ore minerals",
+      "Harder than amphiboles? use cleavage angle to separate",
+      "Usually darker and denser than diopside"
+    ],
+    "confusedWith": "Diopside, augite, hornblende"
+  },
+  {
+    "name": "Hemimorphite",
+    "wikiTitle": "Hemimorphite",
+    "category": "Silicate / zinc mineral",
+    "formula": "Zn₄Si₂O₇(OH)₂·H₂O",
+    "hardness": "4.5–5",
+    "color": "White, colorless, blue, green, brown",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Bladed crystals, botryoidal crusts, sheaf-like sprays",
+    "idTips": [
+      "White to blue zinc silicate in oxidized zinc deposits",
+      "Often forms sheaf-like crystal sprays or botryoidal crusts",
+      "Softer than quartz and usually lighter than smithsonite",
+      "May occur with smithsonite and hydrozincite"
+    ],
+    "confusedWith": "Smithsonite, aragonite, calcite"
+  },
+  {
+    "name": "Hübnerite",
+    "wikiTitle": "Hübnerite",
+    "category": "Tungstate / wolframite group",
+    "formula": "MnWO₄",
+    "hardness": "4–4.5",
+    "color": "Reddish brown, blackish brown, black",
+    "streak": "Yellow-brown to reddish brown",
+    "luster": "Submetallic to resinous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Bladed crystals, tabular prisms",
+    "idTips": [
+      "Brown to black tungsten mineral with heavy feel",
+      "Reddish-brown streak helps separate it from ferberite-rich wolframite",
+      "Often found with quartz and fluorite in veins",
+      "Softer than many dark silicates"
+    ],
+    "confusedWith": "Wolframite, rutile, columbite"
+  },
+  {
+    "name": "Cordierite",
+    "wikiTitle": "Cordierite",
+    "category": "Silicate / cyclosilicate",
+    "formula": "Mg₂Al₄Si₅O₁₈",
+    "hardness": "7–7.5",
+    "color": "Blue, violet-blue, gray, yellowish, colorless",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Granular masses, short prismatic crystals",
+    "idTips": [
+      "Blue to violet pleochroic grains are typical in gem material",
+      "Hardness similar to quartz but lower density than many blue gems",
+      "Common in high-grade metamorphic rocks",
+      "Often called iolite when gem-quality"
+    ],
+    "confusedWith": "Sapphire, quartz, kyanite"
+  },
+  {
+    "name": "Jamesonite",
+    "wikiTitle": "Jamesonite",
+    "category": "Sulfosalt / lead-iron-antimony mineral",
+    "formula": "Pb₄FeSb₆S₁₄",
+    "hardness": "2.5",
+    "color": "Lead-gray to dark gray",
+    "streak": "Gray-black",
+    "luster": "Metallic",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Hairlike needles, fibrous masses, prismatic crystals",
+    "idTips": [
+      "Metallic gray fibrous needles or felted masses",
+      "Heavy lead-bearing sulfosalt",
+      "Softer than pyrite and brittle",
+      "Often associated with stibnite, galena, and sphalerite"
+    ],
+    "confusedWith": "Boulangerite, stibnite, bismuthinite"
+  },
+  {
+    "name": "Jarosite",
+    "wikiTitle": "Jarosite",
+    "category": "Sulfate / iron mineral",
+    "formula": "KFe₃(SO₄)₂(OH)₆",
+    "hardness": "2.5–3.5",
+    "color": "Yellow-brown, ocher, brown",
+    "streak": "Pale yellow to brownish",
+    "luster": "Vitreous to dull",
+    "cleavage": "Good basal",
+    "habit": "Crusts, earthy masses, tiny rhombohedral crystals",
+    "idTips": [
+      "Yellow-brown iron sulfate crusts in oxidized sulfide zones",
+      "Often earthy and soft",
+      "Common acid-mine-drainage and weathering mineral",
+      "Brown-yellow streak helps separate it from limonite mixtures"
+    ],
+    "confusedWith": "Limonite, goethite, alunite"
+  },
+  {
+    "name": "Kutnohorite",
+    "wikiTitle": "Kutnohorite",
+    "category": "Carbonate / dolomite group",
+    "formula": "Ca(Mn,Mg,Fe)(CO₃)₂",
+    "hardness": "3.5–4",
+    "color": "Pink, rose, white, brownish",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect rhombohedral",
+    "habit": "Rhombohedral crystals, granular masses",
+    "idTips": [
+      "Pink to rose carbonate related to dolomite",
+      "Rhombohedral cleavage like calcite/dolomite",
+      "Harder than calcite and reacts weakly unless powdered",
+      "Often associated with manganese deposits"
+    ],
+    "confusedWith": "Rhodochrosite, dolomite, calcite"
+  },
+  {
+    "name": "Laumontite",
+    "wikiTitle": "Laumontite",
+    "category": "Silicate / zeolite",
+    "formula": "CaAl₂Si₄O₁₂·₄H₂O",
+    "hardness": "3.5–4",
+    "color": "White, colorless, pinkish, gray",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in two directions",
+    "habit": "Prismatic crystals, radiating aggregates",
+    "idTips": [
+      "White zeolite in basalt or low-grade metamorphic cavities",
+      "Can dehydrate and become chalky after collection",
+      "Softer than feldspar",
+      "Often forms prismatic crystals with flat terminations"
+    ],
+    "confusedWith": "Natrolite, stilbite, heulandite"
+  },
+  {
+    "name": "Lepidolite",
+    "wikiTitle": "Lepidolite",
+    "category": "Silicate / mica group",
+    "formula": "K(Li,Al)₃(Al,Si)₄O₁₀(F,OH)₂",
+    "hardness": "2.5–3",
+    "color": "Lilac, pink, purple, gray, white",
+    "streak": "White",
+    "luster": "Pearly",
+    "cleavage": "Perfect basal",
+    "habit": "Scaly masses, platy books, granular aggregates",
+    "idTips": [
+      "Lilac to pink mica with perfect sheet cleavage",
+      "Soft and splits into flexible flakes",
+      "Lithium-bearing mineral in granitic pegmatites",
+      "Often associated with tourmaline and spodumene"
+    ],
+    "confusedWith": "Muscovite, zinnwaldite, purple fluorite"
+  },
+  {
+    "name": "Lawsonite",
+    "wikiTitle": "Lawsonite",
+    "category": "Silicate / sorosilicate",
+    "formula": "CaAl₂Si₂O₇(OH)₂·H₂O",
+    "hardness": "7.5–8",
+    "color": "Blue-gray, white, colorless, pale green",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Perfect in two directions",
+    "habit": "Tabular crystals, granular masses",
+    "idTips": [
+      "High-pressure metamorphic mineral from blueschist settings",
+      "Hard for a pale silicate and often blue-gray",
+      "Two cleavages and tabular habit help identify it",
+      "Commonly associated with glaucophane and jadeite"
+    ],
+    "confusedWith": "Feldspar, kyanite, glaucophane"
+  },
+  {
+    "name": "Millerite",
+    "wikiTitle": "Millerite",
+    "category": "Sulfide / nickel mineral",
+    "formula": "NiS",
+    "hardness": "3–3.5",
+    "color": "Brass-yellow to bronze",
+    "streak": "Greenish black",
+    "luster": "Metallic",
+    "cleavage": "Perfect in one direction",
+    "habit": "Hairlike needles, radiating sprays, fibrous tufts",
+    "idTips": [
+      "Brassy hairlike needles are the classic clue",
+      "Nickel sulfide often grows in geodes or cavities",
+      "More needle-like and less cubic than pyrite",
+      "Tarnishes bronze or iridescent brown"
+    ],
+    "confusedWith": "Pyrite, marcasite, chalcopyrite"
+  },
+  {
+    "name": "Mimetite",
+    "wikiTitle": "Mimetite",
+    "category": "Arsenate / apatite group",
+    "formula": "Pb₅(AsO₄)₃Cl",
+    "hardness": "3.5–4",
+    "color": "Yellow, orange, brown, green, white",
+    "streak": "White",
+    "luster": "Resinous to adamantine",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Barrel-shaped hexagonal crystals, botryoidal masses",
+    "idTips": [
+      "Yellow to orange lead arsenate with resinous luster",
+      "Often forms barrel-shaped hexagonal crystals",
+      "Heavy for its size",
+      "Common in oxidized lead deposits with wulfenite or cerussite"
+    ],
+    "confusedWith": "Pyromorphite, vanadinite, adamite"
+  },
+  {
+    "name": "Mesolite",
+    "wikiTitle": "Mesolite",
+    "category": "Silicate / zeolite",
+    "formula": "Na₂Ca₂Al₆Si₉O₃₀·₈H₂O",
+    "hardness": "5",
+    "color": "White, colorless, pale pink",
+    "streak": "White",
+    "luster": "Vitreous to silky",
+    "cleavage": "Perfect in one direction",
+    "habit": "Needle sprays, fibrous spherical aggregates",
+    "idTips": [
+      "White silky zeolite needles in radiating sprays",
+      "Common in basalt cavities with scolecite and natrolite",
+      "More fibrous/silky than quartz or feldspar",
+      "Softer than quartz"
+    ],
+    "confusedWith": "Natrolite, scolecite, okenite"
+  },
+  {
+    "name": "Mottramite",
+    "wikiTitle": "Mottramite",
+    "category": "Vanadate / copper-lead mineral",
+    "formula": "PbCu(VO₄)(OH)",
+    "hardness": "3–3.5",
+    "color": "Olive green, yellow-green, brown-green",
+    "streak": "Yellowish green to brown",
+    "luster": "Resinous to greasy",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Crusts, botryoidal masses, tiny crystals",
+    "idTips": [
+      "Olive-green to brownish vanadate in oxidized lead-copper zones",
+      "Often botryoidal or drusy rather than large crystals",
+      "Softer than quartz and feldspar",
+      "Closely related to descloizite"
+    ],
+    "confusedWith": "Descloizite, conichalcite, pyromorphite"
+  },
+  {
+    "name": "Nickeline",
+    "wikiTitle": "Nickeline",
+    "category": "Arsenide / nickel mineral",
+    "formula": "NiAs",
+    "hardness": "5–5.5",
+    "color": "Copper-red to pale bronze; tarnishes gray-black",
+    "streak": "Brownish black",
+    "luster": "Metallic",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Massive grains, reniform masses, hexagonal crystals",
+    "idTips": [
+      "Copper-red metallic color before tarnish is distinctive",
+      "Heavy nickel arsenide mineral",
+      "Streak is dark rather than copper-colored",
+      "Often associated with cobalt-nickel ores"
+    ],
+    "confusedWith": "Native copper, bornite, skutterudite"
+  },
+  {
+    "name": "Opal",
+    "wikiTitle": "Opal",
+    "category": "Mineraloid / hydrated silica",
+    "formula": "SiO₂·nH₂O",
+    "hardness": "5–6.5",
+    "color": "Colorless, white, gray, brown, yellow, orange; play-of-color in precious opal",
+    "streak": "White",
+    "luster": "Vitreous, waxy, resinous",
+    "cleavage": "None; conchoidal fracture",
+    "habit": "Massive, nodular, botryoidal, vein fillings",
+    "idTips": [
+      "Waxy to glassy hydrated silica with no cleavage",
+      "Precious opal shows play-of-color; common opal does not",
+      "Lower hardness than quartz",
+      "Often forms seams, nodules, or replacements in silica-rich rocks"
+    ],
+    "confusedWith": "Quartz, chalcedony, glass"
+  },
+  {
+    "name": "Pentlandite",
+    "wikiTitle": "Pentlandite",
+    "category": "Sulfide / nickel-iron ore",
+    "formula": "(Fe,Ni)₉S₈",
+    "hardness": "3.5–4",
+    "color": "Bronze-yellow to light brownish bronze",
+    "streak": "Light bronze-brown",
+    "luster": "Metallic",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Massive granular aggregates",
+    "idTips": [
+      "Bronzy metallic nickel ore often mixed with pyrrhotite",
+      "Softer and less brassy than pyrite",
+      "Typically occurs as massive grains rather than sharp crystals",
+      "Important nickel ore in mafic-ultramafic rocks"
+    ],
+    "confusedWith": "Pyrrhotite, chalcopyrite, pyrite"
+  },
+  {
+    "name": "Perovskite",
+    "wikiTitle": "Perovskite",
+    "category": "Oxide / titanium mineral",
+    "formula": "CaTiO₃",
+    "hardness": "5.5",
+    "color": "Black, reddish brown, yellow-brown",
+    "streak": "Grayish white",
+    "luster": "Submetallic to adamantine",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Cubic-looking crystals, granular masses",
+    "idTips": [
+      "Cubic-looking crystals despite not being isometric at room temperature",
+      "Often dark brown to black with strong luster",
+      "Common accessory in alkaline and metamorphic rocks",
+      "Denser than most dark silicates"
+    ],
+    "confusedWith": "Magnetite, titanite, rutile"
+  },
+  {
+    "name": "Petalite",
+    "wikiTitle": "Petalite",
+    "category": "Silicate / lithium feldspathoid-like mineral",
+    "formula": "LiAlSi₄O₁₀",
+    "hardness": "6–6.5",
+    "color": "Colorless, white, gray, pink",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Tabular crystals, cleavable masses",
+    "idTips": [
+      "Lithium mineral from granitic pegmatites",
+      "Pale pink or white cleavable masses are common",
+      "Hardness near feldspar but with excellent cleavage",
+      "Often associated with lepidolite, spodumene, and tourmaline"
+    ],
+    "confusedWith": "Feldspar, spodumene, quartz"
+  },
+  {
+    "name": "Phenakite",
+    "wikiTitle": "Phenakite",
+    "category": "Silicate / beryllium mineral",
+    "formula": "Be₂SiO₄",
+    "hardness": "7.5–8",
+    "color": "Colorless, white, yellow, pink",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Rhombohedral or prismatic crystals, grains",
+    "idTips": [
+      "Very hard colorless to pale beryllium silicate",
+      "Glassy crystals can resemble quartz but are harder",
+      "No obvious cleavage and conchoidal fracture",
+      "Often found in pegmatites with beryl and topaz"
+    ],
+    "confusedWith": "Quartz, topaz, beryl"
+  },
+  {
+    "name": "Phosgenite",
+    "wikiTitle": "Phosgenite",
+    "category": "Carbonate-halide / lead mineral",
+    "formula": "Pb₂(CO₃)Cl₂",
+    "hardness": "2–3",
+    "color": "Colorless, white, gray, yellowish, brown",
+    "streak": "White",
+    "luster": "Adamantine",
+    "cleavage": "Distinct; brittle fracture",
+    "habit": "Prismatic tetragonal crystals, massive",
+    "idTips": [
+      "Very heavy soft lead mineral with high sparkle",
+      "Often forms prismatic crystals in oxidized lead deposits",
+      "Softer than cerussite and anglesite",
+      "Usually associated with galena, cerussite, or anglesite"
+    ],
+    "confusedWith": "Cerussite, anglesite, barite"
+  },
+  {
+    "name": "Pumpellyite",
+    "wikiTitle": "Pumpellyite",
+    "category": "Silicate / sorosilicate group",
+    "formula": "Ca₂MgAl₂(SiO₄)(Si₂O₇)(OH)₂·H₂O",
+    "hardness": "5.5–6",
+    "color": "Pistachio green, dark green, brownish green",
+    "streak": "White to pale green",
+    "luster": "Vitreous",
+    "cleavage": "Good in one direction",
+    "habit": "Fibrous aggregates, prismatic crystals, massive",
+    "idTips": [
+      "Pistachio to dark green mineral in low-grade metamorphic rocks",
+      "Often fibrous or granular with prehnite and epidote",
+      "Harder than chlorite and usually less glassy than epidote",
+      "Common in altered basalt and greenstone"
+    ],
+    "confusedWith": "Epidote, chlorite, prehnite"
+  },
+  {
+    "name": "Pyrolusite",
+    "wikiTitle": "Pyrolusite",
+    "category": "Oxide / manganese mineral",
+    "formula": "MnO₂",
+    "hardness": "2–6.5",
+    "color": "Black, dark gray, steel-gray",
+    "streak": "Black",
+    "luster": "Metallic to dull",
+    "cleavage": "Perfect in one direction",
+    "habit": "Dendrites, earthy masses, fibrous columns",
+    "idTips": [
+      "Black manganese oxide with black streak",
+      "Often forms fern-like dendrites on rock surfaces",
+      "Can be soft and powdery or harder in crystalline masses",
+      "Will soil fingers if earthy"
+    ],
+    "confusedWith": "Manganite, psilomelane, hematite"
+  },
+  {
+    "name": "Riebeckite",
+    "wikiTitle": "Riebeckite",
+    "category": "Silicate / amphibole",
+    "formula": "Na₂(Fe,Mg)₅Si₈O₂₂(OH)₂",
+    "hardness": "5–6",
+    "color": "Dark blue, blue-black, black",
+    "streak": "Pale blue-gray",
+    "luster": "Vitreous to silky",
+    "cleavage": "Good amphibole cleavage",
+    "habit": "Fibrous, prismatic, massive",
+    "idTips": [
+      "Blue-black amphibole; fibrous variety is crocidolite",
+      "Amphibole cleavage angles separate it from pyroxene",
+      "Common in some granites and alkaline rocks",
+      "Silky fibrous material should be handled carefully"
+    ],
+    "confusedWith": "Glaucophane, hornblende, tourmaline"
+  },
+  {
+    "name": "Rosasite",
+    "wikiTitle": "Rosasite",
+    "category": "Carbonate / copper-zinc mineral",
+    "formula": "(Cu,Zn)₂(CO₃)(OH)₂",
+    "hardness": "4",
+    "color": "Blue-green, green, turquoise",
+    "streak": "Pale blue-green",
+    "luster": "Silky to vitreous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Botryoidal crusts, fibrous aggregates",
+    "idTips": [
+      "Blue-green botryoidal crusts in oxidized zinc-copper deposits",
+      "Often silky or velvety surface texture",
+      "Usually lacks malachite’s banded bright green color",
+      "Associated with smithsonite, hemimorphite, and aurichalcite"
+    ],
+    "confusedWith": "Malachite, aurichalcite, chrysocolla"
+  },
+  {
+    "name": "Scolecite",
+    "wikiTitle": "Scolecite",
+    "category": "Silicate / zeolite",
+    "formula": "CaAl₂Si₃O₁₀·₃H₂O",
+    "hardness": "5–5.5",
+    "color": "White, colorless, pale pink",
+    "streak": "White",
+    "luster": "Vitreous to silky",
+    "cleavage": "Perfect in one direction",
+    "habit": "Radiating needle sprays, fibrous masses",
+    "idTips": [
+      "White zeolite needles in delicate sprays",
+      "Common in basalt cavities with stilbite and heulandite",
+      "Silky luster on fibrous aggregates",
+      "Softer than quartz and fragile"
+    ],
+    "confusedWith": "Mesolite, natrolite, pectolite"
+  },
+  {
+    "name": "Shattuckite",
+    "wikiTitle": "Shattuckite",
+    "category": "Silicate / copper mineral",
+    "formula": "Cu₅(SiO₃)₄(OH)₂",
+    "hardness": "3.5",
+    "color": "Deep blue, blue-green, turquoise",
+    "streak": "Pale blue",
+    "luster": "Silky to vitreous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Fibrous sprays, botryoidal crusts, massive",
+    "idTips": [
+      "Intense blue copper silicate, often fibrous",
+      "Softer than quartz and usually more saturated blue than chrysocolla",
+      "Often forms pseudomorphs after malachite or azurite",
+      "Common in oxidized copper deposits"
+    ],
+    "confusedWith": "Chrysocolla, azurite, plancheite"
+  },
+  {
+    "name": "Skutterudite",
+    "wikiTitle": "Skutterudite",
+    "category": "Arsenide / cobalt-nickel mineral",
+    "formula": "CoAs₃",
+    "hardness": "5.5–6",
+    "color": "Tin-white to steel-gray; tarnishes dark",
+    "streak": "Grayish black",
+    "luster": "Metallic",
+    "cleavage": "Distinct to poor",
+    "habit": "Cubic or octahedral crystals, massive grains",
+    "idTips": [
+      "Bright metallic cobalt arsenide with high density",
+      "Can form cubic or octahedral crystals",
+      "May tarnish gray-black or iridescent",
+      "Often associated with erythrite cobalt bloom"
+    ],
+    "confusedWith": "Cobaltite, arsenopyrite, nickeline"
+  },
+  {
+    "name": "Smithsonite",
+    "wikiTitle": "Smithsonite",
+    "category": "Carbonate / zinc mineral",
+    "formula": "ZnCO₃",
+    "hardness": "4–4.5",
+    "color": "White, gray, blue, green, pink, brown, yellow",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect rhombohedral",
+    "habit": "Botryoidal crusts, rhombohedral crystals, massive",
+    "idTips": [
+      "Zinc carbonate often in colorful botryoidal crusts",
+      "Rhombohedral cleavage like calcite but heavier",
+      "Reacts weakly with acid unless powdered",
+      "Common in oxidized zinc deposits with hemimorphite"
+    ],
+    "confusedWith": "Calcite, hemimorphite, aragonite"
+  },
+  {
+    "name": "Spodumene",
+    "wikiTitle": "Spodumene",
+    "category": "Silicate / pyroxene",
+    "formula": "LiAlSi₂O₆",
+    "hardness": "6.5–7",
+    "color": "White, gray, green, pink, lilac, yellow",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Perfect in two directions near 90°",
+    "habit": "Long prismatic crystals, cleavable masses",
+    "idTips": [
+      "Lithium pyroxene with long bladed crystals",
+      "Two cleavages near right angles",
+      "Gem varieties include kunzite and hiddenite",
+      "Common in lithium pegmatites with lepidolite and petalite"
+    ],
+    "confusedWith": "Petalite, feldspar, beryl"
+  },
+  {
+    "name": "Strontianite",
+    "wikiTitle": "Strontianite",
+    "category": "Carbonate / strontium mineral",
+    "formula": "SrCO₃",
+    "hardness": "3.5",
+    "color": "White, colorless, gray, pale green, yellow",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Good in one direction; uneven fracture",
+    "habit": "Acicular sprays, prismatic crystals, fibrous masses",
+    "idTips": [
+      "White to pale strontium carbonate in radiating sprays",
+      "Reacts with acid like other carbonates",
+      "Heavier than calcite but not as heavy as barite",
+      "Often occurs with celestine and calcite"
+    ],
+    "confusedWith": "Aragonite, witherite, celestine"
+  },
+  {
+    "name": "Tantalite",
+    "wikiTitle": "Tantalite",
+    "category": "Oxide / tantalum ore",
+    "formula": "(Fe,Mn)Ta₂O₆",
+    "hardness": "6–6.5",
+    "color": "Black, brownish black, reddish brown",
+    "streak": "Dark red-brown to black",
+    "luster": "Submetallic to resinous",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Tabular crystals, massive grains",
+    "idTips": [
+      "Very heavy black tantalum mineral",
+      "Often occurs in granitic pegmatites",
+      "Harder than many dark ore minerals",
+      "Closely associated with columbite; field separation can be difficult"
+    ],
+    "confusedWith": "Columbite, wolframite, cassiterite"
+  },
+  {
+    "name": "Tennantite",
+    "wikiTitle": "Tennantite",
+    "category": "Sulfosalt / copper arsenic mineral",
+    "formula": "Cu₁₂As₄S₁₃",
+    "hardness": "3–4.5",
+    "color": "Steel-gray to iron-black",
+    "streak": "Reddish gray to black",
+    "luster": "Metallic",
+    "cleavage": "None; uneven fracture",
+    "habit": "Tetrahedral crystals, massive grains",
+    "idTips": [
+      "Dark metallic copper arsenic sulfosalt",
+      "Tetrahedral crystals are a strong clue",
+      "Streak tends reddish gray to black",
+      "Often occurs with tetrahedrite, chalcopyrite, and galena"
+    ],
+    "confusedWith": "Tetrahedrite, chalcocite, sphalerite"
+  },
+  {
+    "name": "Tetrahedrite",
+    "wikiTitle": "Tetrahedrite",
+    "category": "Sulfosalt / copper antimony mineral",
+    "formula": "Cu₁₂Sb₄S₁₃",
+    "hardness": "3–4.5",
+    "color": "Steel-gray to black",
+    "streak": "Black to reddish brown",
+    "luster": "Metallic",
+    "cleavage": "None; uneven fracture",
+    "habit": "Tetrahedral crystals, massive grains",
+    "idTips": [
+      "Tetrahedral crystal shape gives the mineral its name",
+      "Dark metallic gray to black color",
+      "Common in hydrothermal sulfide veins",
+      "Can contain silver and occur with galena and sphalerite"
+    ],
+    "confusedWith": "Tennantite, chalcocite, bournonite"
+  },
+  {
+    "name": "Thomsonite",
+    "wikiTitle": "Thomsonite",
+    "category": "Silicate / zeolite",
+    "formula": "NaCa₂Al₅Si₅O₂₀·₆H₂O",
+    "hardness": "5–5.5",
+    "color": "White, colorless, pink, greenish, gray",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Radiating sprays, spherical aggregates, fibrous masses",
+    "idTips": [
+      "Zeolite with radiating fibrous balls or sprays",
+      "Often found in basalt cavities",
+      "Pink and green polished nodules are known from Lake Superior area",
+      "Softer than quartz and usually associated with other zeolites"
+    ],
+    "confusedWith": "Stilbite, mesolite, natrolite"
+  },
+  {
+    "name": "Torbernite",
+    "wikiTitle": "Torbernite",
+    "category": "Phosphate / copper uranium mineral",
+    "formula": "Cu(UO₂)₂(PO₄)₂·₁₂H₂O",
+    "hardness": "2–2.5",
+    "color": "Emerald green to apple green",
+    "streak": "Pale green",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect basal",
+    "habit": "Square tabular crystals, mica-like plates",
+    "idTips": [
+      "Bright green square plates are very distinctive",
+      "Radioactive; handle and store carefully",
+      "Soft mica-like cleavage into thin plates",
+      "May dehydrate to metatorbernite over time"
+    ],
+    "confusedWith": "Autunite, malachite, annabergite"
+  },
+  {
+    "name": "Ulexite",
+    "wikiTitle": "Ulexite",
+    "category": "Borate",
+    "formula": "NaCaB₅O₆(OH)₆·₅H₂O",
+    "hardness": "2.5",
+    "color": "White, colorless, gray",
+    "streak": "White",
+    "luster": "Silky to vitreous",
+    "cleavage": "Good in one direction",
+    "habit": "Fibrous masses, nodules, cottony aggregates",
+    "idTips": [
+      "Known as TV rock because fibrous pieces can transmit images",
+      "Very soft white borate from evaporite deposits",
+      "Silky fibers and low hardness are clues",
+      "Common with borax and colemanite"
+    ],
+    "confusedWith": "Borax, gypsum, satin spar"
+  },
+  {
+    "name": "Vanadinite",
+    "wikiTitle": "Vanadinite",
+    "category": "Vanadate / apatite group",
+    "formula": "Pb₅(VO₄)₃Cl",
+    "hardness": "3–4",
+    "color": "Red, orange-red, brown, yellow",
+    "streak": "White to pale yellow",
+    "luster": "Resinous to adamantine",
+    "cleavage": "None; uneven fracture",
+    "habit": "Hexagonal barrels and prisms, crusts",
+    "idTips": [
+      "Red-orange hexagonal barrel crystals are classic",
+      "Heavy lead vanadate mineral",
+      "Usually found in oxidized lead deposits",
+      "Softer than quartz and often resinous"
+    ],
+    "confusedWith": "Mimetite, pyromorphite, crocoite"
+  },
+  {
+    "name": "Vivianite",
+    "wikiTitle": "Vivianite",
+    "category": "Phosphate / iron mineral",
+    "formula": "Fe₃(PO₄)₂·₈H₂O",
+    "hardness": "1.5–2",
+    "color": "Colorless fresh; blue to blue-green after exposure",
+    "streak": "White to bluish white, darkens",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Bladed crystals, radiating sprays, earthy masses",
+    "idTips": [
+      "Fresh material can darken blue-green on exposure to light/air",
+      "Very soft iron phosphate",
+      "Often forms bladed crystals in sedimentary or mine settings",
+      "Blue-green color plus softness is a strong clue"
+    ],
+    "confusedWith": "Lazulite, turquoise, ludlamite"
+  },
+  {
+    "name": "Wavellite",
+    "wikiTitle": "Wavellite",
+    "category": "Phosphate / aluminum mineral",
+    "formula": "Al₃(PO₄)₂(OH,F)₃·₅H₂O",
+    "hardness": "3.5–4",
+    "color": "Green, yellow-green, white, brown, blue",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Good in one direction",
+    "habit": "Radiating spheres, starburst sprays, botryoidal crusts",
+    "idTips": [
+      "Radiating green starburst spheres are classic",
+      "Softer than quartz and feldspar",
+      "Often forms in phosphate-rich fractures or cavities",
+      "Broken spheres show radial internal structure"
+    ],
+    "confusedWith": "Variscite, adamite, prehnite"
+  },
+  {
+    "name": "Willemite",
+    "wikiTitle": "Willemite",
+    "category": "Silicate / zinc mineral",
+    "formula": "Zn₂SiO₄",
+    "hardness": "5.5",
+    "color": "Colorless, white, green, yellow, brown, red",
+    "streak": "White",
+    "luster": "Vitreous to resinous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Prismatic crystals, massive grains",
+    "idTips": [
+      "Strong green fluorescence is common in Franklin-type specimens",
+      "Zinc silicate associated with franklinite and calcite",
+      "Harder than calcite but softer than quartz",
+      "May appear massive, granular, or prismatic"
+    ],
+    "confusedWith": "Calcite, fluorite, hemimorphite"
+  },
+  {
+    "name": "Witherite",
+    "wikiTitle": "Witherite",
+    "category": "Carbonate / barium mineral",
+    "formula": "BaCO₃",
+    "hardness": "3–3.5",
+    "color": "White, gray, yellowish, colorless",
+    "streak": "White",
+    "luster": "Vitreous to resinous",
+    "cleavage": "Distinct; uneven fracture",
+    "habit": "Prismatic crystals, pseudohexagonal twins, massive",
+    "idTips": [
+      "Heavy barium carbonate, noticeably dense for a white mineral",
+      "Reacts with acid more slowly than calcite",
+      "Often occurs with barite, galena, and fluorite",
+      "Softer than quartz and feldspar"
+    ],
+    "confusedWith": "Barite, strontianite, calcite"
+  },
+  {
+    "name": "Wulfenite",
+    "wikiTitle": "Wulfenite",
+    "category": "Molybdate / lead mineral",
+    "formula": "PbMoO₄",
+    "hardness": "2.5–3",
+    "color": "Yellow, orange, red-orange, brown, gray",
+    "streak": "White",
+    "luster": "Resinous to adamantine",
+    "cleavage": "Distinct; uneven fracture",
+    "habit": "Thin square tabular crystals, pyramidal crystals",
+    "idTips": [
+      "Thin square orange-yellow plates are iconic",
+      "Heavy lead molybdate mineral",
+      "Softer than quartz and brittle",
+      "Common in oxidized lead deposits with mimetite or vanadinite"
+    ],
+    "confusedWith": "Crocoite, vanadinite, mimetite"
+  },
+  {
+    "name": "Zincite",
+    "wikiTitle": "Zincite",
+    "category": "Oxide / zinc mineral",
+    "formula": "ZnO",
+    "hardness": "4",
+    "color": "Red, orange, yellow, brown, greenish",
+    "streak": "Orange-yellow",
+    "luster": "Subadamantine to resinous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Granular masses, rare pyramidal crystals",
+    "idTips": [
+      "Red-orange zinc oxide with orange-yellow streak",
+      "Often associated with franklinite and willemite",
+      "Resinous luster separates it from earthy iron oxides",
+      "Natural crystals are uncommon compared with massive material"
+    ],
+    "confusedWith": "Cuprite, cinnabar, realgar"
+  },
+  {
+    "name": "Zoisite",
+    "wikiTitle": "Zoisite",
+    "category": "Silicate / epidote group",
+    "formula": "Ca₂Al₃(SiO₄)₃(OH)",
+    "hardness": "6–7",
+    "color": "Gray, green, brown, pink, blue-violet",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Prismatic crystals, massive aggregates",
+    "idTips": [
+      "Epidote-group mineral, often prismatic or massive",
+      "Blue-violet gem variety is tanzanite",
+      "Hardness near quartz but with one cleavage",
+      "Often found in metamorphic rocks"
+    ],
+    "confusedWith": "Epidote, clinozoisite, kyanite"
+  },
+  {
+    "name": "Allanite",
+    "wikiTitle": "Allanite",
+    "category": "Silicate / epidote group",
+    "formula": "(Ca,Ce,Y)₂(Al,Fe)₃(SiO₄)₃(OH)",
+    "hardness": "5.5–6",
+    "color": "Black, brown-black, reddish brown",
+    "streak": "Gray-brown",
+    "luster": "Submetallic to resinous",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Tabular crystals, massive grains",
+    "idTips": [
+      "Dark rare-earth epidote-group mineral",
+      "Often in granites and pegmatites as brown-black grains",
+      "May have radioactive damage halos in surrounding minerals",
+      "Resinous to submetallic luster helps distinguish it from biotite"
+    ],
+    "confusedWith": "Epidote, euxenite, monazite"
+  },
+  {
+    "name": "Bastnäsite",
+    "wikiTitle": "Bastnäsite",
+    "category": "Carbonate-fluoride / rare-earth mineral",
+    "formula": "(Ce,La)(CO₃)F",
+    "hardness": "4–4.5",
+    "color": "Yellow, honey-brown, reddish brown",
+    "streak": "White",
+    "luster": "Vitreous to resinous",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Tabular crystals, grains, massive aggregates",
+    "idTips": [
+      "Rare-earth carbonate-fluoride, often honey to reddish brown",
+      "Common source mineral for cerium-group rare earths",
+      "Moderate hardness and resinous luster",
+      "Often associated with carbonatites and alkaline rocks"
+    ],
+    "confusedWith": "Monazite, synchysite, zircon"
+  },
+  {
+    "name": "Cancrinite",
+    "wikiTitle": "Cancrinite",
+    "category": "Silicate / feldspathoid group",
+    "formula": "Na₆Ca₂Al₆Si₆O₂₄(CO₃)₂",
+    "hardness": "5–6",
+    "color": "Yellow, orange, pink, blue, white, gray",
+    "streak": "White",
+    "luster": "Vitreous to greasy",
+    "cleavage": "Good in one direction",
+    "habit": "Massive grains, prismatic crystals",
+    "idTips": [
+      "Feldspathoid found in silica-poor alkaline rocks",
+      "Greasy luster and yellow-orange colors are common",
+      "Occurs with nepheline and sodalite",
+      "Usually softer than quartz and lacks feldspar twinning"
+    ],
+    "confusedWith": "Nepheline, sodalite, scapolite"
+  },
+  {
+    "name": "Chloritoid",
+    "wikiTitle": "Chloritoid",
+    "category": "Silicate / metamorphic mineral",
+    "formula": "(Fe,Mg,Mn)₂Al₄Si₂O₁₀(OH)₄",
+    "hardness": "6.5",
+    "color": "Dark green, gray-green, black",
+    "streak": "White to gray",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect basal",
+    "habit": "Platy crystals, rosettes, foliated grains",
+    "idTips": [
+      "Dark green platy metamorphic mineral",
+      "Harder than chlorite despite similar color",
+      "Basal cleavage and pearly plates are common",
+      "Often found in low- to medium-grade schists"
+    ],
+    "confusedWith": "Chlorite, biotite, staurolite"
+  },
+  {
+    "name": "Clinozoisite",
+    "wikiTitle": "Clinozoisite",
+    "category": "Silicate / epidote group",
+    "formula": "Ca₂Al₃(SiO₄)₃(OH)",
+    "hardness": "6–7",
+    "color": "Colorless, white, gray, pale green, yellow-green",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Prismatic crystals, granular masses",
+    "idTips": [
+      "Pale epidote-group mineral with one good cleavage",
+      "Usually lighter colored than epidote",
+      "Hardness near quartz but with more obvious cleavage",
+      "Common in metamorphic rocks and altered plagioclase"
+    ],
+    "confusedWith": "Epidote, zoisite, prehnite"
+  },
+  {
+    "name": "Danburite",
+    "wikiTitle": "Danburite",
+    "category": "Borosilicate",
+    "formula": "CaB₂Si₂O₈",
+    "hardness": "7–7.5",
+    "color": "Colorless, white, pale yellow, pink",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Prismatic crystals, massive grains",
+    "idTips": [
+      "Clear to pale prismatic crystals with wedge-like terminations",
+      "Harder than quartz in many cases",
+      "No obvious cleavage and glassy luster",
+      "Often found in pegmatites and metamorphic carbonate rocks"
+    ],
+    "confusedWith": "Topaz, quartz, phenakite"
+  },
+  {
+    "name": "Fayalite",
+    "wikiTitle": "Fayalite",
+    "category": "Silicate / olivine group",
+    "formula": "Fe₂SiO₄",
+    "hardness": "6.5–7",
+    "color": "Yellow-brown, greenish brown, black",
+    "streak": "White to pale gray",
+    "luster": "Vitreous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Granular masses, embedded crystals",
+    "idTips": [
+      "Iron-rich olivine, usually darker than forsterite",
+      "Glassy granular crystals with no good cleavage",
+      "Hardness near quartz",
+      "Common in iron-rich igneous rocks and slags"
+    ],
+    "confusedWith": "Forsterite, augite, garnet"
+  },
+  {
+    "name": "Forsterite",
+    "wikiTitle": "Forsterite",
+    "category": "Silicate / olivine group",
+    "formula": "Mg₂SiO₄",
+    "hardness": "6.5–7",
+    "color": "Olive green, yellow-green, colorless, white",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Granular masses, short prismatic crystals",
+    "idTips": [
+      "Magnesium-rich olivine with olive-green color",
+      "No good cleavage and glassy fracture",
+      "Hard enough to scratch glass",
+      "Common in mafic and ultramafic rocks; gem variety is peridot"
+    ],
+    "confusedWith": "Fayalite, epidote, green garnet"
+  },
+  {
+    "name": "Gersdorffite",
+    "wikiTitle": "Gersdorffite",
+    "category": "Sulfarsenide / nickel mineral",
+    "formula": "NiAsS",
+    "hardness": "5.5",
+    "color": "Tin-white to steel-gray",
+    "streak": "Gray-black",
+    "luster": "Metallic",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Cubic, octahedral, massive grains",
+    "idTips": [
+      "Metallic nickel arsenide-sulfide often in cubic crystals",
+      "Harder than many common sulfides",
+      "May tarnish gray or iridescent",
+      "Often associated with nickel-cobalt ore minerals"
+    ],
+    "confusedWith": "Cobaltite, skutterudite, arsenopyrite"
+  },
+  {
+    "name": "Grunerite",
+    "wikiTitle": "Grunerite",
+    "category": "Silicate / amphibole",
+    "formula": "Fe₇Si₈O₂₂(OH)₂",
+    "hardness": "5–6",
+    "color": "Brown, gray-brown, dark green, black",
+    "streak": "Pale gray",
+    "luster": "Vitreous to silky",
+    "cleavage": "Good amphibole cleavage",
+    "habit": "Fibrous to prismatic masses",
+    "idTips": [
+      "Iron-rich amphibole with brown to dark green color",
+      "Amphibole cleavage angles are key",
+      "Fibrous variety is associated with some asbestos occurrences",
+      "Common in iron formations and metamorphic rocks"
+    ],
+    "confusedWith": "Hornblende, riebeckite, actinolite"
+  },
+  {
+    "name": "Haüyne",
+    "wikiTitle": "Haüyne",
+    "category": "Silicate / feldspathoid group",
+    "formula": "Na₃Ca(Si₃Al₃)O₁₂(SO₄)",
+    "hardness": "5.5–6",
+    "color": "Blue, white, gray, green, yellow",
+    "streak": "White to pale blue",
+    "luster": "Vitreous to greasy",
+    "cleavage": "Poor; conchoidal fracture",
+    "habit": "Dodecahedral grains, massive aggregates",
+    "idTips": [
+      "Bright blue feldspathoid in silica-poor volcanic rocks",
+      "Often occurs with nepheline, leucite, and sodalite",
+      "Harder than lazurite but similar color",
+      "No strong cleavage and glassy to greasy luster"
+    ],
+    "confusedWith": "Sodalite, lazurite, nosean"
+  },
+  {
+    "name": "Kainite",
+    "wikiTitle": "Kainite",
+    "category": "Sulfate-chloride / evaporite mineral",
+    "formula": "KMg(SO₄)Cl·₃H₂O",
+    "hardness": "2.5–3",
+    "color": "Colorless, white, gray, reddish, yellowish",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Good in one direction",
+    "habit": "Granular masses, crystalline crusts",
+    "idTips": [
+      "Soft evaporite mineral from potash salt deposits",
+      "Often colorless to reddish in massive beds",
+      "Soluble and associated with halite and sylvite",
+      "Low hardness separates it from most silicates"
+    ],
+    "confusedWith": "Halite, sylvite, gypsum"
+  },
+  {
+    "name": "Kalsilite",
+    "wikiTitle": "Kalsilite",
+    "category": "Silicate / feldspathoid",
+    "formula": "KAlSiO₄",
+    "hardness": "5.5–6",
+    "color": "White, gray, colorless",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Poor; uneven fracture",
+    "habit": "Granular masses, tiny crystals",
+    "idTips": [
+      "Potassium feldspathoid from silica-poor alkaline rocks",
+      "White to gray grains often require geologic context",
+      "Occurs with nepheline, leucite, and melilite",
+      "Hardness around feldspar but no typical feldspar cleavage pattern"
+    ],
+    "confusedWith": "Nepheline, leucite, orthoclase"
+  },
+  {
+    "name": "Kornerupine",
+    "wikiTitle": "Kornerupine",
+    "category": "Borosilicate",
+    "formula": "(Mg,Fe)₄Al₆(Si,Al,B)₅O₂₁(O,OH,F)",
+    "hardness": "6.5–7",
+    "color": "Green, brown, yellow, blue-green",
+    "streak": "White",
+    "luster": "Vitreous",
+    "cleavage": "Good in one direction",
+    "habit": "Prismatic crystals, fibrous masses, grains",
+    "idTips": [
+      "Prismatic borosilicate from high-grade metamorphic rocks",
+      "Green to brown colors and strong pleochroism in gem material",
+      "Hardness near quartz",
+      "Often associated with sapphirine, cordierite, and spinel"
+    ],
+    "confusedWith": "Tourmaline, epidote, cordierite"
+  },
+  {
+    "name": "Linarite",
+    "wikiTitle": "Linarite",
+    "category": "Sulfate / lead-copper mineral",
+    "formula": "PbCu(SO₄)(OH)₂",
+    "hardness": "2.5",
+    "color": "Deep azure blue",
+    "streak": "Pale blue",
+    "luster": "Vitreous to adamantine",
+    "cleavage": "Perfect in one direction",
+    "habit": "Prismatic crystals, crusts",
+    "idTips": [
+      "Bright azure-blue lead-copper sulfate",
+      "Softer than azurite and usually more slender crystals",
+      "Occurs in oxidized lead-copper deposits",
+      "Often associated with cerussite, anglesite, and brochantite"
+    ],
+    "confusedWith": "Azurite, shattuckite, cyanotrichite"
+  },
+  {
+    "name": "Ludlamite",
+    "wikiTitle": "Ludlamite",
+    "category": "Phosphate / iron mineral",
+    "formula": "Fe₃(PO₄)₂·₄H₂O",
+    "hardness": "3.5",
+    "color": "Bright green to blue-green",
+    "streak": "White to pale green",
+    "luster": "Vitreous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Tabular crystals, crystal groups",
+    "idTips": [
+      "Bright green iron phosphate crystals",
+      "Usually more glassy and harder than vivianite",
+      "Common in phosphate-rich mine environments",
+      "Tabular crystals and green color are helpful clues"
+    ],
+    "confusedWith": "Vivianite, variscite, malachite"
+  },
+  {
+    "name": "Manganite",
+    "wikiTitle": "Manganite",
+    "category": "Oxide-hydroxide / manganese mineral",
+    "formula": "MnO(OH)",
+    "hardness": "4",
+    "color": "Steel-gray to black",
+    "streak": "Brownish black",
+    "luster": "Metallic to submetallic",
+    "cleavage": "Perfect in one direction",
+    "habit": "Prismatic striated crystals, fibrous masses",
+    "idTips": [
+      "Black manganese mineral with brownish-black streak",
+      "Prismatic crystals commonly show lengthwise striations",
+      "Harder and more crystalline than earthy pyrolusite",
+      "Often occurs with other manganese oxides"
+    ],
+    "confusedWith": "Pyrolusite, goethite, hematite"
+  },
+  {
+    "name": "Melanterite",
+    "wikiTitle": "Melanterite",
+    "category": "Sulfate / iron mineral",
+    "formula": "FeSO₄·₇H₂O",
+    "hardness": "2",
+    "color": "Green, blue-green, white after dehydration",
+    "streak": "White to pale green",
+    "luster": "Vitreous",
+    "cleavage": "Perfect in one direction",
+    "habit": "Crusts, stalactitic masses, efflorescent coatings",
+    "idTips": [
+      "Soft green iron sulfate formed from weathering pyrite",
+      "Often appears as crusts in mines or on sulfide-rich rocks",
+      "Can dehydrate and turn whitish or powdery",
+      "Water soluble; not durable as a specimen"
+    ],
+    "confusedWith": "Copper sulfate minerals, epsomite, chalcanthite"
+  },
+  {
+    "name": "Rhodonite",
+    "wikiTitle": "Rhodonite",
+    "category": "Silicate / manganese mineral",
+    "formula": "MnSiO₃",
+    "hardness": "5.5–6.5",
+    "color": "Pink, rose-red, brownish red, black-veined",
+    "streak": "White",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in two directions near 90°",
+    "habit": "Massive, granular, tabular crystals",
+    "idTips": [
+      "Pink manganese silicate often with black manganese oxide veins",
+      "Harder than rhodochrosite and does not fizz like carbonate",
+      "Two cleavages near right angles may be visible",
+      "Common lapidary material and metamorphic manganese mineral"
+    ],
+    "confusedWith": "Rhodochrosite, pink feldspar, thulite"
+  },
+  {
+    "name": "Erythrite",
+    "wikiTitle": "Erythrite",
+    "category": "Arsenate / cobalt mineral",
+    "formula": "Co₃(AsO₄)₂·₈H₂O",
+    "hardness": "1.5–2.5",
+    "color": "Magenta, crimson, pink, purple-red",
+    "streak": "Pale pink to red",
+    "luster": "Vitreous to pearly",
+    "cleavage": "Perfect in one direction",
+    "habit": "Crusts, radiating sprays, earthy coatings",
+    "idTips": [
+      "Bright pink to magenta cobalt bloom on weathered cobalt ores",
+      "Very soft and often powdery or crusty",
+      "Color and association with cobalt/nickel arsenides are key",
+      "May occur with skutterudite or cobaltite"
+    ],
+    "confusedWith": "Annabergite, rhodochrosite, pink smithsonite"
+  }
+];
+    let order = minerals.map((_, index) => index);
+    let currentPosition = 0;
+    let revealed = false;
+    const imageCache = new Map();
+
+    const els = {
+      cardNumber: document.getElementById('cardNumber'),
+      cardTotal: document.getElementById('cardTotal'),
+      progressBar: document.getElementById('progressBar'),
+      modeText: document.getElementById('modeText'),
+      specimenNo: document.getElementById('specimenNo'),
+      mineralPhoto: document.getElementById('mineralPhoto'),
+      photoPlaceholder: document.getElementById('photoPlaceholder'),
+      photoCredit: document.getElementById('photoCredit'),
+      readyBox: document.getElementById('readyBox'),
+      readyBtn: document.getElementById('readyBtn'),
+      answerBox: document.getElementById('answerBox'),
+      mineralName: document.getElementById('mineralName'),
+      formula: document.getElementById('formula'),
+      hardness: document.getElementById('hardness'),
+      streak: document.getElementById('streak'),
+      luster: document.getElementById('luster'),
+      color: document.getElementById('color'),
+      cleavage: document.getElementById('cleavage'),
+      habit: document.getElementById('habit'),
+      confusedWith: document.getElementById('confusedWith'),
+      idTips: document.getElementById('idTips'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      shuffleBtn: document.getElementById('shuffleBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      quitBtn: document.getElementById('quitBtn'),
+      searchInput: document.getElementById('searchInput'),
+      mineralList: document.getElementById('mineralList')
+    };
+
+    els.cardTotal.textContent = minerals.length;
+
+    function getCurrentMineral() { return minerals[order[currentPosition]]; }
+    function pad(num) { return String(num).padStart(3, '0'); }
+
+    function renderCard() {
+      const mineral = getCurrentMineral();
+      if (!mineral) return;
+
+      const absoluteIndex = order[currentPosition] + 1;
+      els.cardNumber.textContent = `Card ${currentPosition + 1}`;
+      els.specimenNo.textContent = `Specimen ${pad(absoluteIndex)}`;
+      els.modeText.textContent = revealed ? 'Answer side' : 'Question side';
+      els.progressBar.style.width = `${((currentPosition + 1) / minerals.length) * 100}%`;
+
+      els.readyBox.hidden = revealed;
+      els.answerBox.hidden = !revealed;
+      els.mineralName.textContent = mineral.name;
+      els.formula.textContent = mineral.formula;
+      els.hardness.textContent = mineral.hardness;
+      els.streak.textContent = mineral.streak;
+      els.luster.textContent = mineral.luster;
+      els.color.textContent = mineral.color;
+      els.cleavage.textContent = mineral.cleavage;
+      els.habit.textContent = mineral.habit;
+      els.confusedWith.textContent = mineral.confusedWith;
+      els.idTips.innerHTML = '';
+      (mineral.idTips || []).forEach(tip => {
+        const li = document.createElement('li');
+        li.textContent = tip;
+        els.idTips.appendChild(li);
+      });
+
+      loadImageFor(mineral);
+      renderMineralList();
+    }
+
+    async function loadImageFor(mineral) {
+      const key = mineral.wikiTitle || mineral.name;
+      els.mineralPhoto.removeAttribute('src');
+      els.mineralPhoto.alt = `${mineral.name} specimen photo`;
+      els.photoPlaceholder.hidden = false;
+      els.photoPlaceholder.textContent = 'Loading mineral photo…';
+      els.photoCredit.textContent = 'Images load from Wikimedia/Wikipedia when available.';
+
+      if (imageCache.has(key)) { applyImage(imageCache.get(key), mineral); return; }
+      try {
+        const endpoint = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(key)}`;
+        const response = await fetch(endpoint, { headers: { 'Accept': 'application/json' } });
+        if (!response.ok) throw new Error(`Image lookup failed: ${response.status}`);
+        const data = await response.json();
+        const result = {
+          image: data?.thumbnail?.source || data?.originalimage?.source || null,
+          page: data?.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(key.replaceAll(' ', '_'))}`,
+          description: data?.description || mineral.category || 'Mineral specimen'
+        };
+        imageCache.set(key, result);
+        applyImage(result, mineral);
+      } catch (error) {
+        const fallback = {
+          image: null,
+          page: `https://en.wikipedia.org/wiki/${encodeURIComponent(key.replaceAll(' ', '_'))}`,
+          description: mineral.category || 'Mineral specimen'
+        };
+        imageCache.set(key, fallback);
+        applyImage(fallback, mineral);
+      }
+    }
+
+    function applyImage(result, mineral) {
+      if (result.image) {
+        els.mineralPhoto.src = result.image;
+        els.photoPlaceholder.hidden = true;
+        els.photoCredit.innerHTML = `Image via Wikimedia/Wikipedia · <a href="${result.page}" target="_blank" rel="noopener">source / license details</a>`;
+      } else {
+        els.photoPlaceholder.hidden = false;
+        els.photoPlaceholder.innerHTML = `<div><strong>${mineral.name}</strong><br>No Wikimedia thumbnail found.<br>Use the source link to pick a replacement photo.</div>`;
+        els.photoCredit.innerHTML = `<a href="${result.page}" target="_blank" rel="noopener">Open source page</a>`;
+      }
+    }
+
+    function nextCard() { currentPosition = (currentPosition + 1) % order.length; revealed = false; renderCard(); }
+    function prevCard() { currentPosition = (currentPosition - 1 + order.length) % order.length; revealed = false; renderCard(); }
+    function shuffleDeck() {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      currentPosition = 0; revealed = false; renderCard();
+    }
+    function resetDeck() { order = minerals.map((_, index) => index); currentPosition = 0; revealed = false; els.searchInput.value = ''; renderCard(); }
+    function revealAnswer() { revealed = true; renderCard(); }
+    function goToMineralIndex(mineralIndex) {
+      const positionInOrder = order.indexOf(mineralIndex);
+      if (positionInOrder !== -1) currentPosition = positionInOrder;
+      else { order = minerals.map((_, index) => index); currentPosition = mineralIndex; }
+      revealed = false; renderCard(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function mineralMatchesSearch(mineral, query) {
+      if (!query) return true;
+      const haystack = [mineral.name, mineral.category, mineral.formula, mineral.color, mineral.streak, mineral.luster, mineral.cleavage, mineral.habit, mineral.confusedWith, ...(mineral.idTips || [])].join(' ').toLowerCase();
+      return haystack.includes(query.toLowerCase());
+    }
+    function renderMineralList() {
+      const query = els.searchInput.value.trim();
+      const activeMineralIndex = order[currentPosition];
+      els.mineralList.innerHTML = '';
+      minerals.forEach((mineral, index) => {
+        if (!mineralMatchesSearch(mineral, query)) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip${index === activeMineralIndex ? ' active' : ''}`;
+        btn.textContent = `${index + 1}. ${mineral.name}`;
+        btn.addEventListener('click', () => goToMineralIndex(index));
+        els.mineralList.appendChild(btn);
+      });
+      if (!els.mineralList.children.length) {
+        const empty = document.createElement('p');
+        empty.className = 'photo-credit';
+        empty.textContent = 'No cards match that search.';
+        els.mineralList.appendChild(empty);
+      }
+    }
+
+    async function quitApp() {
+      try { await fetch('/quit'); } catch(e) {}
+      document.body.innerHTML = '<main class="app-shell"><div class="nav-card" style="max-width:680px;margin:20vh auto;text-align:center"><h1 style="color:#111827;font-size:2.5rem">SquatchRocks Flashcards Closed</h1><p>You can close this browser tab now.</p></div></main>';
+    }
+
+    els.readyBtn.addEventListener('click', revealAnswer);
+    els.nextBtn.addEventListener('click', nextCard);
+    els.prevBtn.addEventListener('click', prevCard);
+    els.shuffleBtn.addEventListener('click', shuffleDeck);
+    els.resetBtn.addEventListener('click', resetDeck);
+    els.quitBtn.addEventListener('click', quitApp);
+    els.searchInput.addEventListener('input', renderMineralList);
+    document.addEventListener('keydown', (event) => {
+      if (event.target === els.searchInput) return;
+      if (event.key === 'Enter' || event.key === ' ') { if (!revealed) { event.preventDefault(); revealAnswer(); } }
+      if (event.key === 'ArrowRight') nextCard();
+      if (event.key === 'ArrowLeft') prevCard();
+    });
+    renderCard();
+  </script>
+</body>
+</html>

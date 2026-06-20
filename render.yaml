@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: squatchrocks-mineral-flashcards
+    runtime: static
+    repo: https://github.com/YOUR-GITHUB-USERNAME/YOUR-REPO-NAME
+    buildCommand: ''
+    staticPublishPath: .
